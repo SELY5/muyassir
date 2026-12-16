@@ -28,7 +28,7 @@ st.set_page_config(
     page_title="مُيَسِّر | Muyassir - Interactive Quran Tafsir",
     page_icon=page_icon,
     layout="wide",
-    initial_sidebar_state="auto",
+    initial_sidebar_state="expanded",
 )
 
 # ================= قاموس اللغات والترجمة =================
@@ -1312,6 +1312,9 @@ html.muy-has-toggle .muy-toggle {
         inset-inline-start: calc(var(--muy-sbw, 336px) - 50px);
     }
 }
+@media (min-width: 769px) {
+    html.muy-has-toggle:not(.muy-closed) section[data-testid="stSidebar"] {min-width: 300px !important; width: 21rem !important;}
+}
 /* جوال: القائمة درج منزلق فوق المحتوى مع خلفية معتمة */
 @media (max-width: 768px) {
     html.muy-has-toggle section[data-testid="stSidebar"] {
@@ -1477,11 +1480,12 @@ async def query_tafsir_mcp_single(api_key: str, prompt: str, system_instruction:
             response = await client.aio.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=system_instruction,
-                    tools=[session],
-                    temperature=0.2,
-                ),
+                # قاموس بدل كائن GenerateContentConfig: الكائن يُنسخ (pickle) وجلسة MCP الحيّة تحمل Future غير قابل للنسخ
+                config={
+                    "system_instruction": system_instruction,
+                    "tools": [session],
+                    "temperature": 0.2,
+                },
             )
             return response.text or "No matching result found."
 
@@ -1505,11 +1509,12 @@ async def query_tafsir_mcp_chat(api_key: str, messages: list, system_instruction
             response = await client.aio.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=contents,
-                config=types.GenerateContentConfig(
-                    system_instruction=system_instruction,
-                    tools=[session],
-                    temperature=0.25,
-                ),
+                # قاموس بدل كائن GenerateContentConfig: الكائن يُنسخ (pickle) وجلسة MCP الحيّة تحمل Future غير قابل للنسخ
+                config={
+                    "system_instruction": system_instruction,
+                    "tools": [session],
+                    "temperature": 0.25,
+                },
             )
             return response.text or "Please rephrase your question."
 
@@ -1740,6 +1745,7 @@ SIDEBAR_BOOT_JS = r"""
   function sidebar() { return D.querySelector('section[data-testid="stSidebar"]'); }
   // الحالة لدينا نحن (كلاس على html) ولا نعتمد على آلية الإغلاق الداخلية في ستريمليت.
   function isOpen() { return !H.classList.contains("muy-closed"); }
+  var heal = 0;
   var toggle = D.createElement("button");
   toggle.id = "muy-toggle";
   toggle.type = "button";
@@ -1759,6 +1765,11 @@ SIDEBAR_BOOT_JS = r"""
     if (o && s) {
       var w = Math.round(s.getBoundingClientRect().width);
       if (w > 0) { H.style.setProperty("--muy-sbw", w + "px"); }
+      else if (!isMobile() && heal < 3) {
+        heal++;
+        var nb = D.querySelector('[data-testid="stExpandSidebarButton"]') || D.querySelector('[data-testid="stSidebarCollapsedControl"] button');
+        if (nb) { nb.click(); }
+      }
     }
   }
   function setOpen(v) {
