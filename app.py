@@ -9,7 +9,12 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
+
+# mcp 1.x: streamablehttp_client — mcp 2.x: streamable_http_client (نفس الوظيفة)
+try:
+    from mcp.client.streamable_http import streamablehttp_client
+except ImportError:
+    from mcp.client.streamable_http import streamable_http_client as streamablehttp_client
 
 load_dotenv()
 
@@ -18,7 +23,7 @@ TAFSIR_MCP_URL = "https://mcp.tafsir.net/mcp"
 page_icon = "logo.png" if os.path.exists("logo.png") else "🕌"
 
 st.set_page_config(
-    page_title="مُيَسِّر | Muyassir - Interactive Quran Tafsir",
+    page_title="مُيَسِّر | Muyassir - Interactive Quran Tafsir",
     page_icon=page_icon,
     layout="wide",
     initial_sidebar_state="expanded",
@@ -37,12 +42,14 @@ LANGUAGES = {
         "hero_badge": "متصل مباشرة بخادم Tafsir MCP الموثق",
         "hero_sub": "منصة ذكية ميسّرة لاستكشاف تفسير القرآن الكريم الموثق ومعاني مفرداته، مع شات تفاعلي للتفسير والنطق الصحيح، وتسهيلات بصرية متكاملة.",
         "a11y_bar_title": "👁️ إعدادات اللغة والرؤية (لكبار السن وبُعد وقُصر النظر)",
+        "settings_btn": "⚙️ الإعدادات والرؤية",
+        "font_label": "🔠 حجم الخط",
         "lang_label": "🌐 لغة الواجهة والشرح:",
         "vision_label": "👓 نمط الرؤية المريح:",
         "vision_modes": {
             "standard": "🎨 قياسي",
             "seniors": "👴 كبار السن وبُعد النظر (خط كبير)",
-            "high_contrast": " kontrast تباين عالي جداً",
+            "high_contrast": "◐ تباين عالي جداً",
             "dark_comfort": "🌙 ليلي مريح لقُصر النظر",
         },
         "spacing_label": "↕️ تباعد الأسطر:",
@@ -114,12 +121,14 @@ LANGUAGES = {
         "hero_badge": "Connected directly to verified Tafsir MCP Server",
         "hero_sub": "An accessible AI platform to explore authentic Quranic Tafsir, word meanings, and correct pronunciation/Tajweed, designed for all ages and vision needs.",
         "a11y_bar_title": "👁️ Language & Vision Accessibility (Seniors, Farsighted & Nearsighted)",
+        "settings_btn": "⚙️ Settings & Vision",
+        "font_label": "🔠 Text size",
         "lang_label": "🌐 Language:",
         "vision_label": "👓 Vision Comfort Mode:",
         "vision_modes": {
             "standard": "🎨 Standard",
             "seniors": "👴 Seniors & Farsighted (Extra Large)",
-            "high_contrast": " kontrast High Contrast",
+            "high_contrast": "◐ High Contrast",
             "dark_comfort": "🌙 Night Comfort (Nearsighted)",
         },
         "spacing_label": "↕️ Line Spacing:",
@@ -191,12 +200,14 @@ LANGUAGES = {
         "hero_badge": "مستند Tafsir MCP سرور سے براہ راست منسلک",
         "hero_sub": "قرآن کریم کی مستند تفسیر، الفاظ کے معانی، اور درست تلفظ و تجوید سیکھنے کے لیے ایک آسان اور بزرگوں کے لیے موزوں پلیٹ فارم۔",
         "a11y_bar_title": "👁️ زبان اور بصارت کی ترتیبات (بزرگوں اور نظر کی کمزوری کے لیے)",
+        "settings_btn": "⚙️ ترتیبات اور بصارت",
+        "font_label": "🔠 فونٹ کا سائز",
         "lang_label": "🌐 زبان منتخب کریں:",
         "vision_label": "👓 بصارت کا آرام دہ موڈ:",
         "vision_modes": {
             "standard": "🎨 معیاری",
             "seniors": "👴 بزرگ اور دور کی نظر (بڑا فونٹ)",
-            "high_contrast": " kontrast ہائی کنٹراسٹ",
+            "high_contrast": "◐ ہائی کنٹراسٹ",
             "dark_comfort": "🌙 نائٹ موڈ (قریب کی نظر)",
         },
         "spacing_label": "↕️ سطروں کا فاصلہ:",
@@ -268,12 +279,14 @@ LANGUAGES = {
         "hero_badge": "Connecté au serveur authentifié Tafsir MCP",
         "hero_sub": "Une plateforme accessible pour explorer le Tafsir authentique du Coran, le sens des mots et la prononciation (Tajwid), adaptée aux seniors et à tous les besoins visuels.",
         "a11y_bar_title": "👁️ Langue et Accessibilité Visuelle (Seniors, Hypermétropie & Myopie)",
+        "settings_btn": "⚙️ Réglages & Vision",
+        "font_label": "🔠 Taille du texte",
         "lang_label": "🌐 Langue :",
         "vision_label": "👓 Mode de Confort Visuel :",
         "vision_modes": {
             "standard": "🎨 Standard",
             "seniors": "👴 Seniors & Hypermétropie (Grand Texte)",
-            "high_contrast": " kontrast Contraste Élevé",
+            "high_contrast": "◐ Contraste Élevé",
             "dark_comfort": "🌙 Mode Nuit (Myopie)",
         },
         "spacing_label": "↕️ Interligne :",
@@ -345,12 +358,14 @@ LANGUAGES = {
         "hero_badge": "Doğrulanmış Tafsir MCP Sunucusuna Bağlı",
         "hero_sub": "Yaşlılar ve görme zorluğu çekenler için özel erişilebilirlik modlarıyla Kur'an tefsiri, kelime anlamları ve doğru telaffuz (Tecvid) platformu.",
         "a11y_bar_title": "👁️ Dil ve Görme Erişilebilirliği (Yaşlılar, Yakın ve Uzak Görme)",
+        "settings_btn": "⚙️ Ayarlar ve Görünüm",
+        "font_label": "🔠 Yazı boyutu",
         "lang_label": "🌐 Dil Seçimi:",
         "vision_label": "👓 Görünüm Modu:",
         "vision_modes": {
             "standard": "🎨 Standart",
             "seniors": "👴 Yaşlılar ve Yakın Görme (Büyük Yazı)",
-            "high_contrast": " kontrast Yüksek Kontrast",
+            "high_contrast": "◐ Yüksek Kontrast",
             "dark_comfort": "🌙 Gece Modu (Uzak Görme)",
         },
         "spacing_label": "↕️ Satır Aralığı:",
@@ -422,12 +437,14 @@ LANGUAGES = {
         "hero_badge": "Terhubung langsung ke Server Tafsir MCP",
         "hero_sub": "Platform cerdas untuk mempelajari tafsir Al-Qur'an, arti kosakata, dan cara baca (Tajwid) yang ramah bagi lansia serta penderita rabun jauh maupun rabun dekat.",
         "a11y_bar_title": "👁️ Bahasa & Aksesibilitas Penglihatan (Lansia, Rabun Jauh & Rabun Dekat)",
+        "settings_btn": "⚙️ Pengaturan & Penglihatan",
+        "font_label": "🔠 Ukuran huruf",
         "lang_label": "🌐 Bahasa:",
         "vision_label": "👓 Mode Kenyamanan Mata:",
         "vision_modes": {
             "standard": "🎨 Standar",
             "seniors": "👴 Lansia & Rabun Dekat (Huruf Besar)",
-            "high_contrast": " kontrast Kontras Tinggi",
+            "high_contrast": "◐ Kontras Tinggi",
             "dark_comfort": "🌙 Mode Malam (Rabun Jauh)",
         },
         "spacing_label": "↕️ Spasi Baris:",
@@ -498,7 +515,7 @@ if "vision_mode" not in st.session_state:
 if "font_scale" not in st.session_state:
     st.session_state.font_scale = 1.0
 if "line_spacing" not in st.session_state:
-    st.session_state.line_spacing = "2.05"
+    st.session_state.line_spacing = "2.25"
 if "app_mode" not in st.session_state:
     st.session_state.app_mode = "cards"
 if "last_query" not in st.session_state:
@@ -512,10 +529,73 @@ if "chat_history" not in st.session_state:
 if "pending_chat_prompt" not in st.session_state:
     st.session_state.pending_chat_prompt = ""
 
+# القيم الافتراضية لتباعد الأسطر وحجم الخط لكل نمط رؤية
+VISION_PRESETS = {
+    "standard": (1.0, "2.25"),
+    "seniors": (1.35, "2.6"),
+    "high_contrast": (1.25, "2.25"),
+    "dark_comfort": (1.0, "2.25"),
+}
+
+
+# ================= دوال الاستدعاء (callbacks) لعناصر التحكم =================
+def on_lang_change():
+    st.session_state.ui_lang = st.session_state.w_lang
+
+
+def on_vision_change():
+    mode = st.session_state.w_vision
+    st.session_state.vision_mode = mode
+    st.session_state.font_scale, st.session_state.line_spacing = VISION_PRESETS.get(mode, (1.0, "2.25"))
+
+
+def on_spacing_change():
+    st.session_state.line_spacing = st.session_state.w_spacing
+
+
+def zoom_in():
+    if st.session_state.font_scale < 1.75:
+        st.session_state.font_scale = round(st.session_state.font_scale + 0.15, 2)
+
+
+def zoom_out():
+    if st.session_state.font_scale > 0.75:
+        st.session_state.font_scale = round(st.session_state.font_scale - 0.15, 2)
+
+
+def zoom_reset():
+    st.session_state.font_scale = 1.0
+    st.session_state.vision_mode = "standard"
+    st.session_state.line_spacing = "2.25"
+
+
+def set_mode(mode: str):
+    st.session_state.app_mode = mode
+
+
+def trigger_example(prompt_value: str):
+    st.session_state.app_mode = "cards"
+    st.session_state.trigger_query = prompt_value
+
+
+def trigger_chat_example(prompt_value: str):
+    st.session_state.app_mode = "chat"
+    st.session_state.pending_chat_prompt = prompt_value
+
+
+def ask_chat_about_verse(prompt_value: str):
+    st.session_state.app_mode = "chat"
+    st.session_state.pending_chat_prompt = prompt_value
+
+
+def clear_chat():
+    st.session_state.chat_history = []
+    st.session_state.pending_chat_prompt = ""
+
+
 T = LANGUAGES[st.session_state.ui_lang]
 dir_attr = T["dir"]
 align_attr = T["align"]
-opp_align = "left" if align_attr == "right" else "right"
 
 # حساب الألوان والأحجام بناءً على نمط الرؤية المختار
 v_mode = st.session_state.vision_mode
@@ -524,7 +604,9 @@ line_h = st.session_state.line_spacing
 
 if v_mode == "high_contrast":
     app_bg = "#FFFFFF"
+    app_solid = "#FFFFFF"
     card_bg = "#FFFFFF"
+    input_bg = "#FFFFFF"
     sidebar_bg = "#F4F4F4"
     text_main = "#000000"
     text_muted = "#111111"
@@ -532,11 +614,16 @@ if v_mode == "high_contrast":
     border_w = "2.5px"
     accent_bg = "#000000"
     accent_text = "#FFD700"
+    primary = "#000000"
+    on_primary = "#FFD700"
     quran_bg = "#FFFDF0"
     quran_text = "#000000"
+    shadow = "none"
 elif v_mode == "dark_comfort":
     app_bg = "#0B1220"
+    app_solid = "#0B1220"
     card_bg = "#131C31"
+    input_bg = "#0F172A"
     sidebar_bg = "#0F172A"
     text_main = "#F8FAFC"
     text_muted = "#CBD5E1"
@@ -544,11 +631,16 @@ elif v_mode == "dark_comfort":
     border_w = "1.5px"
     accent_bg = "#064E3B"
     accent_text = "#FDE68A"
+    primary = "#0B6E53"
+    on_primary = "#FFFFFF"
     quran_bg = "#182238"
     quran_text = "#FEF3C7"
+    shadow = "0 10px 30px -14px rgba(0, 0, 0, 0.6)"
 else:
     app_bg = "radial-gradient(circle at top right, #f2f7f4 0%, #faf9f5 55%, #f3f1ea 100%)"
+    app_solid = "#FAF9F5"
     card_bg = "#FFFFFF"
+    input_bg = "#FFFFFF"
     sidebar_bg = "#F6F9F7"
     text_main = "#1E293B"
     text_muted = "#475569"
@@ -556,16 +648,21 @@ else:
     border_w = "1.2px"
     accent_bg = "linear-gradient(135deg, #042f2e 0%, #064e3b 55%, #0b6e53 100%)"
     accent_text = "#F7E396"
+    primary = "#064E3B"
+    on_primary = "#FFFFFF"
     quran_bg = "linear-gradient(180deg, #fffdf7 0%, #faf5e6 100%)"
     quran_text = "#042F2E"
+    shadow = "0 10px 30px -14px rgba(15, 23, 42, 0.16)"
 
-btn_pad = "0.85rem 1.3rem" if v_mode in ("seniors", "high_contrast") else "0.62rem 1.15rem"
-btn_min_h = "54px" if v_mode in ("seniors", "high_contrast") else "44px"
+senior_like = v_mode in ("seniors", "high_contrast")
+btn_pad = "0.8rem 1.2rem" if senior_like else "0.6rem 1.1rem"
+btn_min_h = "54px" if senior_like else "46px"
 verse_font_rem = round(1.8 * scale, 2)
 verse_mobile_rem = round(1.4 * scale, 2)
-card_font_rem = round(1.1 * scale, 2)
-label_font_rem = round(1.02 * scale, 2)
+card_font_rem = round(1.08 * scale, 2)
+label_font_rem = round(1.0 * scale, 2)
 btn_font_rem = round(1.0 * scale, 2)
+head_font_rem = round(1.12 * scale, 2)
 
 LOGO_SVG = (
     '<svg width="74" height="74" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">'
@@ -595,362 +692,371 @@ LOGO_SVG = (
     '</svg>'
 )
 
-SIDEBAR_LOGO_SVG = LOGO_SVG.replace('width="74" height="74"', 'width="60" height="60"')
+SIDEBAR_LOGO_SVG = LOGO_SVG.replace('width="74" height="74"', 'width="56" height="56"')
+HERO_LOGO_SVG = LOGO_SVG.replace('width="74" height="74"', 'width="64" height="64"')
 
 # ================= CSS الديناميكي للغات وأنماط الرؤية =================
-st.markdown(
-    f"""
-<style>
+# قالب عادي (غير f-string) تُستبدل فيه الرموز __NAME__ بالقيم المحسوبة أعلاه.
+CSS_TEMPLATE = """
 @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800;900&display=swap');
 
-#MainMenu {{visibility: hidden;}}
-footer {{visibility: hidden;}}
-[data-testid="stToolbar"] {{visibility: hidden;}}
-[data-testid="stDecoration"] {{display: none;}}
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+[data-testid="stToolbar"] {visibility: hidden;}
+[data-testid="stDecoration"] {display: none;}
+[data-testid="stHeader"] {background: transparent;}
 
-html, body, [class*="css"], .stMarkdown, .stTextInput, .stButton, .stSelectbox, .stRadio {{
+/* ---------- الأساس: الاتجاه والخط ---------- */
+html, body, .stApp {direction: __DIR__;}
+html, body, .stApp, .stApp button, .stApp input, .stApp textarea, [data-baseweb],
+.stApp p, .stApp li, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
     font-family: 'Tajawal', sans-serif !important;
-    direction: {dir_attr};
-    text-align: {align_attr};
-}}
+}
+[data-testid="stIconMaterial"], .material-icons, .material-symbols-rounded {
+    font-family: 'Material Symbols Rounded' !important;
+}
+.stApp {background: __APP_BG__; color: __TEXT__;}
+.block-container {max-width: 1080px; padding-top: 1.3rem; padding-bottom: 6.5rem;}
+.stApp [data-testid="stMarkdownContainer"],
+.stApp [data-testid="stWidgetLabel"] p,
+.stApp [data-testid="stCaptionContainer"] {
+    color: __TEXT__;
+    text-align: __ALIGN__;
+}
+.stApp [data-testid="stCaptionContainer"] {color: __MUTED__;}
 
-.stApp {{
-    background: {app_bg};
-    color: {text_main};
-}}
+/* ---------- الشريط العلوي النحيف ---------- */
+.topbar-brand {
+    display: flex; align-items: center; gap: 0.7rem; min-height: 46px;
+}
+.topbar-title {font-weight: 900; font-size: 1.3rem; color: __TEXT__;}
+.topbar-sub {font-weight: 500; font-size: 0.9rem; color: __MUTED__;}
 
-.a11y-header {{
-    background: {card_bg};
-    border: {border_w} solid {border_col};
+[data-testid="stPopover"] {margin-inline-start: auto; width: fit-content;}
+[data-testid="stPopover"] button {
+    min-height: 46px;
+    border-radius: 16px !important;
+    border: __BW__ solid __BORDER__ !important;
+    background: __CARD__ !important;
+    color: __TEXT__ !important;
+    font-weight: 800 !important;
+    box-shadow: __SHADOW__;
+}
+[data-testid="stPopoverBody"] {
+    background: __CARD__ !important;
+    border: __BW__ solid __BORDER__;
     border-radius: 16px;
-    padding: 0.75rem 1.1rem;
-    margin-bottom: 0.8rem;
-    font-weight: 800;
-    color: {text_main};
-    font-size: {label_font_rem}rem;
-}}
+    padding: 1.1rem 1.2rem;
+    min-width: min(380px, 90vw);
+}
+.pop-title {
+    font-weight: 800; font-size: 0.95rem; color: __MUTED__;
+    margin-bottom: 0.6rem; line-height: 1.6;
+}
+.pop-size {font-weight: 800; color: __TEXT__; margin: 0.3rem 0 0.4rem 0;}
 
-.hero-container {{
-    background: {accent_bg};
-    border: 2px solid #D4AF37;
-    border-radius: 22px;
-    padding: 1.7rem 2.1rem;
-    margin-bottom: 1.2rem;
-    box-shadow: 0 18px 40px -12px rgba(4, 47, 46, 0.28);
-}}
+/* ---------- الترويسة المدمجة ---------- */
+.hero-container {
+    background: radial-gradient(circle at 10% 0%, rgba(212, 175, 55, 0.18) 0%, rgba(212, 175, 55, 0) 45%), __ACCENT_BG__;
+    border: 1px solid rgba(212, 175, 55, 0.75);
+    border-radius: 16px;
+    padding: 1.15rem 1.6rem;
+    margin: 0.5rem 0 1rem 0;
+    box-shadow: __SHADOW__;
+}
+.hero-flex {display: flex; align-items: center; gap: 1.3rem;}
+.hero-logo {flex: 0 0 auto; line-height: 0;}
+.hero-text {flex: 1 1 auto; min-width: 0;}
+.hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(212, 175, 55, 0.16);
+    border: 1px solid rgba(247, 227, 150, 0.5);
+    color: __ACCENT_TEXT__;
+    padding: 3px 12px; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+.live-dot {
+    width: 8px; height: 8px; background-color: #34d399; border-radius: 50%;
+    display: inline-block; box-shadow: 0 0 8px #34d399;
+}
+.hero-title {
+    color: #ffffff; font-size: 2rem; font-weight: 900; line-height: 1.25; margin: 0; padding: 0;
+}
+.hero-title span {color: __ACCENT_TEXT__; font-weight: 700; font-size: 1.15rem; margin: 0 8px;}
+.hero-subtitle {
+    color: #E2E8F0; font-size: 0.95rem; margin: 0.3rem 0 0 0; line-height: 1.7; max-width: 780px;
+}
 
-.hero-flex {{
-    display: flex;
-    align-items: center;
-    gap: 1.4rem;
-    flex-wrap: wrap;
-}}
-
-.hero-badge {{
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(212, 175, 55, 0.18);
-    border: 1px solid rgba(247, 227, 150, 0.55);
-    color: {accent_text};
-    padding: 4px 14px;
-    border-radius: 999px;
-    font-size: 0.88rem;
-    font-weight: 700;
-    margin-bottom: 0.45rem;
-}}
-
-.live-dot {{
-    width: 9px;
-    height: 9px;
-    background-color: #34d399;
-    border-radius: 50%;
-    display: inline-block;
-    box-shadow: 0 0 8px #34d399;
-}}
-
-.hero-title {{
-    color: #ffffff;
-    font-size: 2.25rem;
-    font-weight: 900;
-    margin: 0;
-    line-height: 1.2;
-}}
-
-.hero-title span {{
-    color: {accent_text};
-    font-weight: 700;
-    font-size: 1.3rem;
-    margin: 0 8px;
-}}
-
-.hero-subtitle {{
-    color: #E2E8F0;
-    font-size: {label_font_rem}rem;
-    margin: 0.45rem 0 0 0;
-    line-height: 1.65;
-    max-width: 850px;
-}}
-
-div[data-testid="stRadio"] > div {{
-    background: {card_bg};
-    border: {border_w} solid {border_col};
+/* ---------- التنقل بين الوضعين (بديل الراديو) ---------- */
+.st-key-nav {
+    background: __CARD__;
+    border: __BW__ solid __BORDER__;
     border-radius: 16px;
     padding: 6px;
-    gap: 8px;
-    justify-content: center;
-}}
+    box-shadow: __SHADOW__;
+    margin: 0 0 1.1rem 0;
+}
+.st-key-nav [data-testid="stHorizontalBlock"] {gap: 6px;}
+.st-key-nav .stButton > button {
+    width: 100%; border: none !important; border-radius: 12px !important; box-shadow: none !important;
+    min-height: __BTN_MIN_H__; font-weight: 800 !important;
+}
+.st-key-nav .stButton > button[kind="secondary"],
+.st-key-nav .stButton > button[data-testid="stBaseButton-secondary"] {
+    background: transparent !important; color: __TEXT__ !important;
+}
+.st-key-nav .stButton > button[kind="primary"],
+.st-key-nav .stButton > button[data-testid="stBaseButton-primary"] {
+    background: __PRIMARY__ !important; color: __ON_PRIMARY__ !important;
+}
 
-div[data-testid="stRadio"] > div > label {{
-    border-radius: 12px;
-    padding: {btn_pad} !important;
-    margin: 0 !important;
+/* ---------- بطاقات الأقسام ---------- */
+.st-key-searchcard, .st-key-actions {
+    background: __CARD__;
+    border: __BW__ solid __BORDER__;
+    border-radius: 16px;
+    padding: 1.1rem 1.25rem;
+    box-shadow: __SHADOW__;
+    margin-bottom: 1.1rem;
+}
+.search-label {
+    color: __TEXT__; font-weight: 800; font-size: __LABEL_REM__rem;
+    margin-bottom: 0.6rem; display: block; line-height: 1.7;
+}
+
+/* ---------- حقول الإدخال والقوائم ---------- */
+.stTextInput [data-baseweb="input"], .stTextInput [data-baseweb="base-input"] {
+    border-radius: 16px !important; background: __INPUT_BG__ !important;
+}
+.stTextInput [data-baseweb="input"] {border: __BW__ solid __BORDER__ !important; overflow: hidden;}
+.stTextInput input {
+    min-height: __BTN_MIN_H__; padding: 0.7rem 1rem !important; font-size: __CARD_REM__rem !important;
+    color: __TEXT__ !important; background: transparent !important; border: none !important;
+}
+.stTextInput [data-baseweb="input"]:focus-within {
+    border-color: __PRIMARY__ !important; box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.16);
+}
+[data-baseweb="select"] > div {
+    border-radius: 16px !important; border: __BW__ solid __BORDER__ !important;
+    background: __INPUT_BG__ !important; min-height: __BTN_MIN_H__;
+}
+[data-baseweb="select"] div, [data-baseweb="select"] span {color: __TEXT__ !important;}
+ul[role="listbox"], [data-baseweb="menu"] {background: __CARD__ !important;}
+ul[role="listbox"] li, [data-baseweb="menu"] li {color: __TEXT__ !important;}
+
+/* ---------- الأزرار ---------- */
+.stButton > button, .stDownloadButton > button {
+    min-height: __BTN_MIN_H__ !important;
+    padding: __BTN_PAD__ !important;
+    font-size: __BTN_REM__rem !important;
+    border-radius: 16px !important;
     font-weight: 800 !important;
-    font-size: {btn_font_rem}rem !important;
-    color: {text_main} !important;
-}}
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.stButton > button:hover, .stDownloadButton > button:hover {
+    transform: translateY(-1px); box-shadow: 0 8px 18px -10px rgba(15, 23, 42, 0.4);
+}
+.stButton > button p, .stDownloadButton > button p, [data-testid="stPopover"] button p {color: inherit !important;}
+.stButton > button[kind="primary"], .stButton > button[data-testid="stBaseButton-primary"] {
+    background: __PRIMARY__ !important; color: __ON_PRIMARY__ !important; border: 1.5px solid #D4AF37 !important;
+}
+.stButton > button[kind="secondary"], .stButton > button[data-testid="stBaseButton-secondary"],
+.stDownloadButton > button {
+    background-color: __CARD__ !important; color: __TEXT__ !important; border: __BW__ solid __BORDER__ !important;
+}
 
-div[data-testid="stRadio"] > div > label:has(input:checked) {{
-    background: #064e3b !important;
-    color: #ffffff !important;
-}}
-
-div[data-testid="stRadio"] > div > label:has(input:checked) p {{
-    color: #ffffff !important;
-    font-weight: 800 !important;
-}}
-
-.search-label {{
-    color: {text_main};
-    font-weight: 800;
-    font-size: {label_font_rem}rem;
-    margin-bottom: 0.45rem;
-    display: block;
-}}
-
-.stTextInput > div > div > input {{
-    border-radius: 12px !important;
-    border: {border_w} solid {border_col} !important;
-    padding: 0.8rem 1rem !important;
-    min-height: {btn_min_h} !important;
-    font-size: {card_font_rem}rem !important;
-    background-color: {card_bg} !important;
-    color: {text_main} !important;
-}}
-
-.stButton > button, .stDownloadButton > button {{
-    min-height: {btn_min_h} !important;
-    padding: {btn_pad} !important;
-    font-size: {btn_font_rem}rem !important;
-    border-radius: 12px !important;
-    font-weight: 800 !important;
-}}
-
-.stButton > button[kind="primary"] {{
-    background: #064e3b !important;
-    color: #ffffff !important;
-    border: 2px solid #D4AF37 !important;
-}}
-
-.stButton > button[kind="secondary"], .stDownloadButton > button {{
-    background-color: {card_bg} !important;
-    color: {text_main} !important;
-    border: {border_w} solid {border_col} !important;
-}}
-
-.quran-banner {{
-    background: {quran_bg};
-    border: 2px solid #D4AF37;
-    border-radius: 18px;
+/* ---------- لافتة الآية ---------- */
+.quran-banner {
+    background: __QURAN_BG__;
+    border: 1.5px solid #D4AF37;
+    border-radius: 16px;
     padding: 1.5rem 1.8rem;
-    margin-top: 0.7rem;
-    margin-bottom: 1.2rem;
+    margin: 0.2rem 0 1.1rem 0;
     text-align: center;
-}}
+    box-shadow: __SHADOW__;
+}
+.quran-verse-text {
+    font-family: 'Amiri', serif !important; font-size: __VERSE_REM__rem; font-weight: 700;
+    color: __QURAN_TEXT__; line-height: __LINE_H__; margin: 0; text-align: center; direction: rtl;
+}
+.quran-meta {
+    display: inline-block; margin-top: 0.7rem; background: #064e3b; color: #F7E396;
+    padding: 4px 16px; border-radius: 999px; font-size: 0.92rem; font-weight: 700;
+}
 
-.quran-verse-text {{
-    font-family: 'Amiri', serif !important;
-    font-size: {verse_font_rem}rem;
-    font-weight: 700;
-    color: {quran_text};
-    line-height: {line_h};
-    margin: 0;
-    text-align: center;
-    direction: rtl;
-}}
-
-.quran-meta {{
-    display: inline-block;
+/* ---------- بطاقات التفسير ---------- */
+.tafsir-card {
+    background-color: __CARD__;
+    border: __BW__ solid __BORDER__;
+    border-inline-start: 6px solid #064e3b;
+    border-radius: 16px;
+    padding: 1.5rem 1.8rem;
+    line-height: __LINE_H__;
+    font-size: __CARD_REM__rem;
+    color: __TEXT__;
     margin-top: 0.6rem;
-    background: #064e3b;
-    color: #F7E396;
-    padding: 4px 16px;
-    border-radius: 999px;
-    font-size: 0.95rem;
-    font-weight: 700;
-}}
+    box-shadow: __SHADOW__;
+}
+.tafsir-card table {border-collapse: collapse; width: 100%;}
+.tafsir-card th, .tafsir-card td {border: 1px solid __BORDER__; padding: 6px 10px;}
 
-.tafsir-card {{
-    background-color: {card_bg};
-    border: {border_w} solid {border_col};
-    border-{align_attr}: 6px solid #064e3b;
+/* ---------- التبويبات ---------- */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 6px; direction: __DIR__; background: __CARD__; border: __BW__ solid __BORDER__;
+    padding: 6px; border-radius: 16px; flex-wrap: wrap; box-shadow: __SHADOW__;
+}
+.stTabs [data-baseweb="tab"] {
+    border-radius: 12px; padding: 8px 16px; font-weight: 800; font-size: __BTN_REM__rem; color: __TEXT__;
+}
+.stTabs [aria-selected="true"] {background: __PRIMARY__ !important; color: __ON_PRIMARY__ !important;}
+.stTabs [aria-selected="true"] p {color: __ON_PRIMARY__ !important;}
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {display: none;}
+
+/* ---------- الشات ---------- */
+.chat-welcome-box {
+    background: __CARD__;
+    border: __BW__ solid __BORDER__;
+    border-inline-start: 6px solid #C59B27;
     border-radius: 16px;
-    padding: 1.6rem 1.8rem;
-    line-height: {line_h};
-    font-size: {card_font_rem}rem;
-    color: {text_main};
-    margin-top: 0.5rem;
-}}
-
-.chat-welcome-box {{
-    background: {card_bg};
-    border: {border_w} solid {border_col};
-    border-{align_attr}: 6px solid #C59B27;
-    border-radius: 16px;
-    padding: 1.3rem 1.5rem;
-    margin-bottom: 1rem;
-}}
-
-.chat-welcome-box h4 {{
-    color: {text_main};
-    font-weight: 800;
-    font-size: {round(1.15 * scale, 2)}rem;
-    margin: 0 0 0.4rem 0;
-}}
-
-.chat-welcome-box p {{
-    color: {text_muted};
-    margin: 0;
-    font-size: {label_font_rem}rem;
-    line-height: {line_h};
-}}
-
-[data-testid="stChatMessage"] {{
-    background-color: {card_bg};
-    border: {border_w} solid {border_col};
+    padding: 1.2rem 1.5rem;
+    box-shadow: __SHADOW__;
+}
+.chat-welcome-box .cw-title {
+    color: __TEXT__; font-weight: 800; font-size: __HEAD_REM__rem; margin: 0 0 0.35rem 0;
+}
+.chat-welcome-box .cw-desc {
+    color: __MUTED__; margin: 0; font-size: __LABEL_REM__rem; line-height: __LINE_H__;
+}
+[data-testid="stChatMessage"] {
+    background-color: __CARD__;
+    border: __BW__ solid __BORDER__;
     border-radius: 16px;
     padding: 1.1rem 1.3rem;
     margin-bottom: 0.85rem;
-    font-size: {card_font_rem}rem;
-    line-height: {line_h};
-    color: {text_main};
-}}
+    font-size: __CARD_REM__rem;
+    line-height: __LINE_H__;
+    color: __TEXT__;
+    box-shadow: __SHADOW__;
+}
+[data-testid="stBottom"], [data-testid="stBottom"] > div {background: __APP_SOLID__ !important;}
+[data-testid="stChatInput"] {
+    border-radius: 16px; border: __BW__ solid __BORDER__; background: __INPUT_BG__; box-shadow: __SHADOW__;
+}
+[data-testid="stChatInput"] textarea {color: __TEXT__ !important; direction: __DIR__;}
 
-.stTabs [data-baseweb="tab-list"] {{
-    gap: 10px;
-    direction: {dir_attr};
-    background: {card_bg};
-    border: {border_w} solid {border_col};
-    padding: 6px;
-    border-radius: 14px;
-    flex-wrap: wrap;
-}}
-
-.stTabs [data-baseweb="tab"] {{
-    border-radius: 10px;
-    padding: 10px 18px;
-    font-weight: 800;
-    font-size: {btn_font_rem}rem;
-    color: {text_main};
-}}
-
-.stTabs [aria-selected="true"] {{
-    background: #064e3b !important;
-    color: #ffffff !important;
-}}
-
-.feature-box {{
-    background: {card_bg};
-    border: {border_w} solid {border_col};
-    border-top: 5px solid #C59B27;
+/* ---------- بطاقات الميزات ---------- */
+.feature-box {
+    background: __CARD__;
+    border: __BW__ solid __BORDER__;
+    border-top: 4px solid #C59B27;
     border-radius: 16px;
-    padding: 1.4rem 1.5rem;
-    height: 100%;
-    margin-top: 0.8rem;
-}}
+    padding: 1.3rem 1.4rem;
+    min-height: 170px;
+    box-shadow: __SHADOW__;
+}
+.feature-box .fb-title {
+    color: __TEXT__; font-weight: 800; margin: 0 0 0.5rem 0; font-size: __HEAD_REM__rem;
+}
+.feature-box .fb-desc {
+    color: __MUTED__; font-size: __LABEL_REM__rem; margin: 0; line-height: __LINE_H__;
+}
 
-.feature-box h4 {{
-    color: {text_main};
-    font-weight: 800;
-    margin: 0 0 0.5rem 0;
-    font-size: {round(1.15 * scale, 2)}rem;
-}}
-
-.feature-box p {{
-    color: {text_muted};
-    font-size: {label_font_rem}rem;
-    margin: 0;
-    line-height: {line_h};
-}}
-
-section[data-testid="stSidebar"] {{
-    background-color: {sidebar_bg};
-    border-{opp_align}: {border_w} solid {border_col};
-    direction: {dir_attr};
-    text-align: {align_attr};
-}}
-
-.sidebar-brand {{
-    background: {accent_bg};
-    border: 1.5px solid #D4AF37;
+/* ---------- الشريط الجانبي ---------- */
+section[data-testid="stSidebar"] {
+    background-color: __SIDEBAR_BG__;
+    border-inline-end: __BW__ solid __BORDER__;
+    direction: __DIR__;
+    text-align: __ALIGN__;
+}
+.sidebar-brand {
+    background: __ACCENT_BG__;
+    border: 1px solid rgba(212, 175, 55, 0.75);
     border-radius: 16px;
-    padding: 1.2rem 1rem;
+    padding: 1rem 0.9rem;
     text-align: center;
-    color: #ffffff;
-    margin-bottom: 1.1rem;
-}}
+    margin-bottom: 0.8rem;
+}
+.sidebar-brand-title {
+    color: __ACCENT_TEXT__; margin: 0.4rem 0 0.1rem 0; font-weight: 900; font-size: 1.35rem; text-align: center;
+}
+.sidebar-brand-sub {color: #E2E8F0; margin: 0; font-size: 0.85rem; text-align: center;}
+.side-h {
+    color: __TEXT__; font-weight: 800; font-size: 1rem; margin: 0.9rem 0 0.5rem 0;
+}
+.side-h.sep {border-top: 1px solid __BORDER__; padding-top: 1rem; margin-top: 1.1rem;}
+.side-ok {
+    background: #e8f5ee; border: 1px solid #b7dec9; border-radius: 16px; padding: 10px 12px;
+    color: #064e3b !important; font-size: 0.9rem; font-weight: 700;
+}
+section[data-testid="stSidebar"] .stButton > button {
+    justify-content: flex-start; text-align: start; min-height: 44px !important;
+    padding: 0.5rem 0.9rem !important; margin-bottom: 2px;
+}
 
-.sidebar-brand-title {{
-    color: {accent_text};
-    margin: 0.5rem 0 0.15rem 0;
-    font-weight: 900;
-    font-size: 1.45rem;
-    text-align: center;
-}}
+/* ---------- التذييل ---------- */
+.custom-footer {
+    margin-top: 2.5rem; padding: 1.1rem 1.4rem; background: __ACCENT_BG__;
+    border: 1px solid rgba(212, 175, 55, 0.75); border-radius: 16px; text-align: center;
+}
+.custom-footer-label {
+    color: #E2E8F0; font-size: 0.95rem; font-weight: 700; margin: 0 0 0.2rem 0; text-align: center;
+}
+.custom-footer-author {
+    color: __ACCENT_TEXT__; font-size: 1.15rem; font-weight: 800; letter-spacing: 0.6px; margin: 0;
+    direction: ltr; display: inline-block;
+}
 
-.sidebar-brand-sub {{
-    color: #E2E8F0;
-    margin: 0;
-    font-size: 0.88rem;
-    text-align: center;
-}}
+/* ---------- الجوال ---------- */
+@media (max-width: 768px) {
+    .block-container {padding-left: 0.9rem; padding-right: 0.9rem;}
+    .hero-container {padding: 1rem 1.1rem;}
+    .hero-flex {gap: 0.9rem;}
+    .hero-logo svg {width: 46px; height: 46px;}
+    .hero-title {font-size: 1.55rem;}
+    .hero-subtitle {font-size: 0.88rem;}
+    .quran-banner {padding: 1.1rem 1rem;}
+    .quran-verse-text {font-size: __VERSE_MOBILE_REM__rem;}
+    .tafsir-card {padding: 1.1rem 1.1rem;}
+    .topbar-sub {display: none;}
+    .feature-box {min-height: 0;}
+}
+"""
 
-.custom-footer {{
-    margin-top: 3rem;
-    padding: 1.4rem 1.5rem;
-    background: {accent_bg};
-    border: 2px solid #D4AF37;
-    border-radius: 16px;
-    text-align: center;
-}}
+_css_tokens = {
+    "DIR": dir_attr,
+    "ALIGN": align_attr,
+    "APP_BG": app_bg,
+    "APP_SOLID": app_solid,
+    "CARD": card_bg,
+    "INPUT_BG": input_bg,
+    "SIDEBAR_BG": sidebar_bg,
+    "TEXT": text_main,
+    "MUTED": text_muted,
+    "BORDER": border_col,
+    "BW": border_w,
+    "ACCENT_BG": accent_bg,
+    "ACCENT_TEXT": accent_text,
+    "PRIMARY": primary,
+    "ON_PRIMARY": on_primary,
+    "QURAN_BG": quran_bg,
+    "QURAN_TEXT": quran_text,
+    "SHADOW": shadow,
+    "BTN_PAD": btn_pad,
+    "BTN_MIN_H": btn_min_h,
+    "BTN_REM": btn_font_rem,
+    "CARD_REM": card_font_rem,
+    "LABEL_REM": label_font_rem,
+    "HEAD_REM": head_font_rem,
+    "VERSE_REM": verse_font_rem,
+    "VERSE_MOBILE_REM": verse_mobile_rem,
+    "LINE_H": line_h,
+}
+_css = CSS_TEMPLATE
+for _name, _value in _css_tokens.items():
+    _css = _css.replace(f"__{_name}__", str(_value))
 
-.custom-footer-label {{
-    color: #E2E8F0;
-    font-size: 1rem;
-    font-weight: 700;
-    margin: 0 0 0.3rem 0;
-    text-align: center;
-}}
-
-.custom-footer-author {{
-    color: {accent_text};
-    font-size: 1.22rem;
-    font-weight: 800;
-    letter-spacing: 0.6px;
-    margin: 0;
-    direction: ltr;
-    display: inline-block;
-}}
-
-@media (max-width: 768px) {{
-    .hero-container {{ padding: 1.3rem 1.2rem; }}
-    .hero-title {{ font-size: 1.75rem; }}
-    .quran-verse-text {{ font-size: {verse_mobile_rem}rem; }}
-}}
-</style>
-""",
-    unsafe_allow_html=True,
-)
+st.markdown(f"<style>{_css}</style>", unsafe_allow_html=True)
 
 
 def get_api_key() -> str:
@@ -975,7 +1081,8 @@ def run_async(coro):
 
 async def query_tafsir_mcp_single(api_key: str, prompt: str, system_instruction: str) -> str:
     client = genai.Client(api_key=api_key)
-    async with streamablehttp_client(TAFSIR_MCP_URL) as (read_stream, write_stream, _):
+    async with streamablehttp_client(TAFSIR_MCP_URL) as streams:
+        read_stream, write_stream = streams[0], streams[1]
         async with ClientSession(read_stream, write_stream) as session:
             await session.initialize()
             response = await client.aio.models.generate_content(
@@ -1002,7 +1109,8 @@ async def query_tafsir_mcp_chat(api_key: str, messages: list, system_instruction
             )
         )
 
-    async with streamablehttp_client(TAFSIR_MCP_URL) as (read_stream, write_stream, _):
+    async with streamablehttp_client(TAFSIR_MCP_URL) as streams:
+        read_stream, write_stream = streams[0], streams[1]
         async with ClientSession(read_stream, write_stream) as session:
             await session.initialize()
             response = await client.aio.models.generate_content(
@@ -1062,10 +1170,10 @@ def render_audio_player(text_to_read: str, tts_lang: str, play_label: str, stop_
     lang_json = json.dumps(tts_lang)
     html_code = f"""
     <div style="direction:{dir_str}; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-family:sans-serif;">
-      <button onclick="speakText()" style="background:#064e3b; color:#fff; border:2px solid #D4AF37; border-radius:12px; padding:10px 18px; font-size:16px; font-weight:bold; cursor:pointer;">
+      <button onclick="speakText()" style="background:#064e3b; color:#fff; border:2px solid #D4AF37; border-radius:14px; padding:10px 18px; font-size:16px; font-weight:bold; cursor:pointer;">
         {play_label}
       </button>
-      <button onclick="stopText()" style="background:#991b1b; color:#fff; border:none; border-radius:12px; padding:10px 18px; font-size:16px; font-weight:bold; cursor:pointer;">
+      <button onclick="stopText()" style="background:#991b1b; color:#fff; border:none; border-radius:14px; padding:10px 18px; font-size:16px; font-weight:bold; cursor:pointer;">
         {stop_label}
       </button>
     </div>
@@ -1086,78 +1194,64 @@ def render_audio_player(text_to_read: str, tts_lang: str, play_label: str, stop_
     components.html(html_code, height=56)
 
 
-# ================= شريط اللغة وإعدادات الرؤية العلوي المباشر =================
-st.markdown(f'<div class="a11y-header">{T["a11y_bar_title"]}</div>', unsafe_allow_html=True)
+# ================= الشريط العلوي النحيف: عنوان مصغّر + قائمة الإعدادات المنبثقة =================
+top_brand_col, top_settings_col = st.columns([3, 2])
 
-a_col1, a_col2, a_col3, a_col4, a_col5, a_col6 = st.columns([1.3, 1.8, 1.2, 1.0, 1.0, 0.9])
-
-with a_col1:
-    lang_codes = list(LANGUAGES.keys())
-    selected_lang = st.selectbox(
-        T["lang_label"],
-        options=lang_codes,
-        index=lang_codes.index(st.session_state.ui_lang),
-        format_func=lambda code: LANGUAGES[code]["name"],
+with top_brand_col:
+    st.markdown(
+        '<div class="topbar-brand">'
+        f'<span class="topbar-title">{T["brand_title"]}</span>'
+        f'<span class="topbar-sub">{T["brand_sub"]}</span>'
+        "</div>",
+        unsafe_allow_html=True,
     )
-    if selected_lang != st.session_state.ui_lang:
-        st.session_state.ui_lang = selected_lang
-        st.rerun()
 
-with a_col2:
-    v_keys = list(T["vision_modes"].keys())
-    selected_v = st.selectbox(
-        T["vision_label"],
-        options=v_keys,
-        index=v_keys.index(st.session_state.vision_mode),
-        format_func=lambda k: T["vision_modes"][k],
-    )
-    if selected_v != st.session_state.vision_mode:
-        st.session_state.vision_mode = selected_v
-        if selected_v == "seniors":
-            st.session_state.font_scale = 1.35
-            st.session_state.line_spacing = "2.5"
-        elif selected_v == "high_contrast":
-            st.session_state.font_scale = 1.25
-            st.session_state.line_spacing = "2.25"
-        else:
-            st.session_state.font_scale = 1.0
-            st.session_state.line_spacing = "2.05"
-        st.rerun()
+with top_settings_col:
+    with st.popover(T["settings_btn"]):
+        st.markdown(f'<div class="pop-title">{T["a11y_bar_title"]}</div>', unsafe_allow_html=True)
 
-with a_col3:
-    sp_keys = list(T["spacing_options"].keys())
-    cur_sp = st.session_state.line_spacing if st.session_state.line_spacing in sp_keys else "2.25"
-    selected_sp = st.selectbox(
-        T["spacing_label"],
-        options=sp_keys,
-        index=sp_keys.index(cur_sp),
-        format_func=lambda k: T["spacing_options"][k],
-    )
-    if selected_sp != st.session_state.line_spacing:
-        st.session_state.line_spacing = selected_sp
-        st.rerun()
+        lang_codes = list(LANGUAGES.keys())
+        st.session_state["w_lang"] = st.session_state.ui_lang
+        st.selectbox(
+            T["lang_label"],
+            options=lang_codes,
+            key="w_lang",
+            format_func=lambda code: LANGUAGES[code]["name"],
+            on_change=on_lang_change,
+        )
 
-with a_col4:
-    st.markdown("<div style='height:27px;'></div>", unsafe_allow_html=True)
-    if st.button(T["zoom_in"], use_container_width=True):
-        if st.session_state.font_scale < 1.75:
-            st.session_state.font_scale = round(st.session_state.font_scale + 0.15, 2)
-            st.rerun()
+        v_keys = list(T["vision_modes"].keys())
+        st.session_state["w_vision"] = st.session_state.vision_mode
+        st.selectbox(
+            T["vision_label"],
+            options=v_keys,
+            key="w_vision",
+            format_func=lambda k: T["vision_modes"][k],
+            on_change=on_vision_change,
+        )
 
-with a_col5:
-    st.markdown("<div style='height:27px;'></div>", unsafe_allow_html=True)
-    if st.button(T["zoom_out"], use_container_width=True):
-        if st.session_state.font_scale > 0.75:
-            st.session_state.font_scale = round(st.session_state.font_scale - 0.15, 2)
-            st.rerun()
+        sp_keys = list(T["spacing_options"].keys())
+        closest_sp = min(sp_keys, key=lambda k: abs(float(k) - float(st.session_state.line_spacing)))
+        st.session_state["w_spacing"] = closest_sp
+        st.selectbox(
+            T["spacing_label"],
+            options=sp_keys,
+            key="w_spacing",
+            format_func=lambda k: T["spacing_options"][k],
+            on_change=on_spacing_change,
+        )
 
-with a_col6:
-    st.markdown("<div style='height:27px;'></div>", unsafe_allow_html=True)
-    if st.button(T["zoom_reset"], use_container_width=True):
-        st.session_state.font_scale = 1.0
-        st.session_state.vision_mode = "standard"
-        st.session_state.line_spacing = "2.05"
-        st.rerun()
+        st.markdown(
+            f'<div class="pop-size">{T["font_label"]} · {int(round(scale * 100))}%</div>',
+            unsafe_allow_html=True,
+        )
+        z_out, z_reset, z_in = st.columns(3)
+        with z_out:
+            st.button("🔍−", key="zoom_out_btn", help=T["zoom_out"], on_click=zoom_out, use_container_width=True)
+        with z_reset:
+            st.button(T["zoom_reset"], key="zoom_reset_btn", on_click=zoom_reset, use_container_width=True)
+        with z_in:
+            st.button("🔍+", key="zoom_in_btn", help=T["zoom_in"], on_click=zoom_in, use_container_width=True)
 
 # ================= الشريط الجانبي =================
 with st.sidebar:
@@ -1170,37 +1264,38 @@ with st.sidebar:
     )
     st.markdown(sidebar_html, unsafe_allow_html=True)
 
-    st.markdown(f"#### {T['sidebar_book']}")
+    st.markdown(f'<div class="side-h">{T["sidebar_book"]}</div>', unsafe_allow_html=True)
     tafsir_choice = st.selectbox(
         T["sidebar_book"],
         T["books"],
         label_visibility="collapsed",
     )
 
-    st.markdown("---")
-    st.markdown(f"#### {T['sidebar_examples']}")
-    for label, prompt_val in T["examples"]:
-        if st.button(label, use_container_width=True):
-            st.session_state.app_mode = "cards"
-            st.session_state.trigger_query = prompt_val
-            st.rerun()
+    st.markdown(f'<div class="side-h sep">{T["sidebar_examples"]}</div>', unsafe_allow_html=True)
+    for i, (label, prompt_val) in enumerate(T["examples"]):
+        st.button(
+            label,
+            key=f"example_btn_{i}",
+            use_container_width=True,
+            on_click=trigger_example,
+            args=(prompt_val,),
+        )
 
-    st.markdown("---")
-    st.markdown(f"#### {T['sidebar_chat_ex']}")
-    for c_label, c_prompt in T["chat_examples"]:
-        if st.button(c_label, use_container_width=True):
-            st.session_state.app_mode = "chat"
-            st.session_state.pending_chat_prompt = c_prompt
-            st.rerun()
+    st.markdown(f'<div class="side-h sep">{T["sidebar_chat_ex"]}</div>', unsafe_allow_html=True)
+    for j, (c_label, c_prompt) in enumerate(T["chat_examples"]):
+        st.button(
+            c_label,
+            key=f"chat_example_btn_{j}",
+            use_container_width=True,
+            on_click=trigger_chat_example,
+            args=(c_prompt,),
+        )
 
-    st.markdown("---")
+    st.markdown('<div class="side-h sep"></div>', unsafe_allow_html=True)
     stored_key = get_api_key()
     if stored_key:
         api_key = stored_key
-        st.markdown(
-            f'<div style="background:#e8f5ee;border:1px solid #b7dec9;border-radius:12px;padding:10px 12px;color:#064e3b;font-size:0.9rem;font-weight:700;">{T["server_ok"]}</div>',
-            unsafe_allow_html=True,
-        )
+        st.markdown(f'<div class="side-ok">{T["server_ok"]}</div>', unsafe_allow_html=True)
     else:
         api_key = st.text_input(T["api_label"], type="password")
 
@@ -1208,44 +1303,55 @@ with st.sidebar:
 hero_html = (
     '<div class="hero-container">'
     '<div class="hero-flex">'
-    f"<div>{LOGO_SVG}</div>"
-    "<div>"
+    f'<div class="hero-logo">{HERO_LOGO_SVG}</div>'
+    '<div class="hero-text">'
     f'<div class="hero-badge"><span class="live-dot"></span> {T["hero_badge"]}</div>'
-    '<h1 class="hero-title">مُيَسِّر <span>| Muyassir</span></h1>'
-    f'<p class="hero-subtitle">{T["hero_sub"]}</p>'
+    '<div class="hero-title">مُيَسِّر <span>| Muyassir</span></div>'
+    f'<div class="hero-subtitle">{T["hero_sub"]}</div>'
     "</div>"
     "</div>"
     "</div>"
 )
 st.markdown(hero_html, unsafe_allow_html=True)
 
-# ================= شريط التبديل الرئيسي بين الوضعين =================
-mode_options = [T["mode_cards"], T["mode_chat"]]
-selected_mode_label = st.radio(
-    "Mode",
-    mode_options,
-    index=0 if st.session_state.app_mode == "cards" else 1,
-    horizontal=True,
-    label_visibility="collapsed",
-)
-st.session_state.app_mode = "cards" if selected_mode_label == T["mode_cards"] else "chat"
+# ================= شريط التنقل الرئيسي بين الوضعين (أزرار بدل الراديو) =================
+with st.container(key="nav"):
+    nav_cards_col, nav_chat_col = st.columns(2)
+    with nav_cards_col:
+        st.button(
+            T["mode_cards"],
+            key="nav_cards_btn",
+            type="primary" if st.session_state.app_mode == "cards" else "secondary",
+            use_container_width=True,
+            on_click=set_mode,
+            args=("cards",),
+        )
+    with nav_chat_col:
+        st.button(
+            T["mode_chat"],
+            key="nav_chat_btn",
+            type="primary" if st.session_state.app_mode == "chat" else "secondary",
+            use_container_width=True,
+            on_click=set_mode,
+            args=("chat",),
+        )
 
 # ==============================================================================
 # الوضع الأول: بطاقات التفسير المنظّم
 # ==============================================================================
 if st.session_state.app_mode == "cards":
-    st.markdown("<div style='margin-top:0.6rem;'></div>", unsafe_allow_html=True)
-    st.markdown(f'<span class="search-label">{T["search_label"]}</span>', unsafe_allow_html=True)
+    with st.container(key="searchcard"):
+        st.markdown(f'<span class="search-label">{T["search_label"]}</span>', unsafe_allow_html=True)
 
-    col_input, col_btn = st.columns([4.8, 1.3])
-    with col_input:
-        user_query = st.text_input(
-            "Query",
-            placeholder=T["search_ph"],
-            label_visibility="collapsed",
-        )
-    with col_btn:
-        search_btn = st.button(T["search_btn"], type="primary", use_container_width=True)
+        col_input, col_btn = st.columns([4.8, 1.3])
+        with col_input:
+            user_query = st.text_input(
+                "Query",
+                placeholder=T["search_ph"],
+                label_visibility="collapsed",
+            )
+        with col_btn:
+            search_btn = st.button(T["search_btn"], type="primary", use_container_width=True)
 
     active_query = ""
     if search_btn and user_query.strip():
@@ -1285,7 +1391,7 @@ if st.session_state.app_mode == "cards":
             benefits_body = st.session_state.last_result
 
         export_text = (
-            f"Muyassir | مُيَسِّر\n"
+            f"Muyassir | مُيَسِّر\n"
             f"{'=' * 40}\n"
             f"﴿ {verse_text} ﴾\n"
             f"{verse_meta}\n"
@@ -1307,29 +1413,33 @@ if st.session_state.app_mode == "cards":
         st.markdown(banner_html, unsafe_allow_html=True)
 
         # قارئ صوتي + أزرار التحميل والانتقال للشات
-        act1, act2, act3 = st.columns([2.4, 1.3, 1.8])
-        with act1:
-            st.markdown(f"**{T['listen_label']}**")
-            render_audio_player(
-                tafsir_body, T["tts_lang"], T["play_audio"], T["stop_audio"], dir_attr
-            )
-        with act2:
-            st.markdown("<div style='height:26px;'></div>", unsafe_allow_html=True)
-            st.download_button(
-                label=T["download_btn"],
-                data=export_text.encode("utf-8"),
-                file_name="tafsir_muyassir.txt",
-                mime="text/plain;charset=utf-8",
-                use_container_width=True,
-            )
-        with act3:
-            st.markdown("<div style='height:26px;'></div>", unsafe_allow_html=True)
-            if st.button(T["ask_chat_btn"], use_container_width=True):
-                st.session_state.app_mode = "chat"
-                st.session_state.pending_chat_prompt = (
-                    f"Explain the Tafsir and exact Arabic pronunciation/Tajweed of this verse: «{verse_text}» ({verse_meta})"
+        with st.container(key="actions"):
+            act1, act2, act3 = st.columns([2.4, 1.3, 1.8])
+            with act1:
+                st.markdown(f"**{T['listen_label']}**")
+                render_audio_player(
+                    tafsir_body, T["tts_lang"], T["play_audio"], T["stop_audio"], dir_attr
                 )
-                st.rerun()
+            with act2:
+                st.markdown("<div style='height:26px;'></div>", unsafe_allow_html=True)
+                st.download_button(
+                    label=T["download_btn"],
+                    data=export_text.encode("utf-8"),
+                    file_name="tafsir_muyassir.txt",
+                    mime="text/plain;charset=utf-8",
+                    use_container_width=True,
+                )
+            with act3:
+                st.markdown("<div style='height:26px;'></div>", unsafe_allow_html=True)
+                st.button(
+                    T["ask_chat_btn"],
+                    key="ask_chat_btn",
+                    use_container_width=True,
+                    on_click=ask_chat_about_verse,
+                    args=(
+                        f"Explain the Tafsir and exact Arabic pronunciation/Tajweed of this verse: «{verse_text}» ({verse_meta})",
+                    ),
+                )
 
         tab1, tab2, tab3, tab4 = st.tabs(
             [T["tab_tafsir"], T["tab_vocab"], T["tab_benefits"], T["tab_copy"]]
@@ -1351,17 +1461,17 @@ if st.session_state.app_mode == "cards":
         c1, c2, c3 = st.columns(3)
         with c1:
             st.markdown(
-                f'<div class="feature-box"><h4>{T["feat1_t"]}</h4><p>{T["feat1_d"]}</p></div>',
+                f'<div class="feature-box"><div class="fb-title">{T["feat1_t"]}</div><div class="fb-desc">{T["feat1_d"]}</div></div>',
                 unsafe_allow_html=True,
             )
         with c2:
             st.markdown(
-                f'<div class="feature-box"><h4>{T["feat2_t"]}</h4><p>{T["feat2_d"]}</p></div>',
+                f'<div class="feature-box"><div class="fb-title">{T["feat2_t"]}</div><div class="fb-desc">{T["feat2_d"]}</div></div>',
                 unsafe_allow_html=True,
             )
         with c3:
             st.markdown(
-                f'<div class="feature-box"><h4>{T["feat3_t"]}</h4><p>{T["feat3_d"]}</p></div>',
+                f'<div class="feature-box"><div class="fb-title">{T["feat3_t"]}</div><div class="fb-desc">{T["feat3_d"]}</div></div>',
                 unsafe_allow_html=True,
             )
 
@@ -1369,19 +1479,16 @@ if st.session_state.app_mode == "cards":
 # الوضع الثاني: شات التفسير والنطق والتجويد
 # ==============================================================================
 else:
-    st.markdown("<div style='margin-top:0.6rem;'></div>", unsafe_allow_html=True)
-
     c_head1, c_head2 = st.columns([4.4, 1.3])
     with c_head1:
         st.markdown(
-            f'<div class="chat-welcome-box"><h4>{T["chat_box_t"]}</h4><p>{T["chat_box_d"]}</p></div>',
+            f'<div class="chat-welcome-box"><div class="cw-title">{T["chat_box_t"]}</div><div class="cw-desc">{T["chat_box_d"]}</div></div>',
             unsafe_allow_html=True,
         )
     with c_head2:
-        if st.button(T["clear_chat"], use_container_width=True):
-            st.session_state.chat_history = []
-            st.session_state.pending_chat_prompt = ""
-            st.rerun()
+        st.button(T["clear_chat"], key="clear_chat_btn", use_container_width=True, on_click=clear_chat)
+
+    st.markdown("<div style='height:0.8rem;'></div>", unsafe_allow_html=True)
 
     for idx, msg in enumerate(st.session_state.chat_history):
         avatar = "🧑‍🎓" if msg["role"] == "user" else "🕌"
@@ -1427,8 +1534,8 @@ else:
 # ================= التذييل الأكاديمي المطلوب =================
 footer_html = (
     '<div class="custom-footer">'
-    f'<p class="custom-footer-label">{T["footer_label"]}</p>'
-    '<p class="custom-footer-author">Salim Mubarak - 445006425</p>'
+    f'<div class="custom-footer-label">{T["footer_label"]}</div>'
+    '<div class="custom-footer-author">Salim Mubarak - 445006425</div>'
     "</div>"
 )
 st.markdown(footer_html, unsafe_allow_html=True)
