@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import concurrent.futures
 import hashlib
 import io
@@ -95,7 +96,7 @@ LANGUAGES = {
         ],
         "sidebar_chat_ex": "🎙️ أمثلة للشات (التفسير والنطق)",
         "chat_examples": [
-            ("🗣️ نطق كلمة (مَجْر۪ىٰهَا)", "كيف تُنطق كلمة (مَجْر۪ىٰهَا) في سورة هود وما حكمها؟"),
+            ("🗣️ نطق كلمة (تَأْمَنَّا)", "كيف تُنطق كلمة (تَأْمَنَّا) في سورة يوسف وما حكمها؟"),
             ("📖 تجويد سورة الفاتحة", "اشرح أحكام التجويد وطريقة النطق الصحيح لأول ثلاث آيات من سورة الفاتحة."),
             ("💡 الفرق بين التفسير والتأويل", "ما الفرق بين التفسير والتأويل في علوم القرآن؟"),
         ],
@@ -195,7 +196,7 @@ LANGUAGES = {
         ],
         "sidebar_chat_ex": "🎙️ Quick Chat Examples",
         "chat_examples": [
-            ("🗣️ Pronouncing (مَجْر۪ىٰهَا)", "How is the Quranic word (مَجْر۪ىٰهَا) in Surah Hud pronounced and what is its Tajweed rule?"),
+            ("🗣️ Pronouncing (تَأْمَنَّا)", "How is the Quranic word (تَأْمَنَّا) in Surah Yusuf pronounced and what is its Tajweed rule?"),
             ("📖 Tajweed of Al-Fatihah", "Explain the pronunciation and Tajweed rules of the first three verses of Surah Al-Fatihah."),
             ("💡 Tafsir vs. Ta'wil", "What is the difference between Tafsir and Ta'wil in Quranic sciences?"),
         ],
@@ -295,7 +296,7 @@ LANGUAGES = {
         ],
         "sidebar_chat_ex": "🎙️ چیٹ کی مثالیں",
         "chat_examples": [
-            ("🗣️ لفظ (مَجْر۪ىٰهَا) کا تلفظ", "سورہ ہود میں لفظ (مَجْر۪ىٰهَا) کیسے پڑھا جاتا ہے اور اس کا تجویدی حکم کیا ہے؟"),
+            ("🗣️ لفظ (تَأْمَنَّا) کا تلفظ", "سورہ یوسف میں لفظ (تَأْمَنَّا) کیسے پڑھا جاتا ہے اور اس کا تجویدی حکم کیا ہے؟"),
             ("📖 سورۃ الفاتحہ کی تجوید", "سورۃ الفاتحہ کی پہلی تین آیات کا درست تلفظ اور تجوید بیان کریں۔"),
             ("💡 تفسیر اور تاویل میں فرق", "علومِ قرآن میں تفسیر اور تاویل کے درمیان کیا فرق ہے؟"),
         ],
@@ -395,7 +396,7 @@ LANGUAGES = {
         ],
         "sidebar_chat_ex": "🎙️ Exemples de Chat",
         "chat_examples": [
-            ("🗣️ Prononcer (مَجْر۪ىٰهَا)", "Comment prononcer le mot coranique (مَجْر۪ىٰهَا) dans la sourate Hud ?"),
+            ("🗣️ Prononcer (تَأْمَنَّا)", "Comment prononcer le mot coranique (تَأْمَنَّا) dans la sourate Yusuf ?"),
             ("📖 Tajwid d'Al-Fatihah", "Expliquez la prononciation et le Tajwid des 3 premiers versets d'Al-Fatihah."),
             ("💡 Tafsir vs Ta'wil", "Quelle est la différence entre Tafsir et Ta'wil ?"),
         ],
@@ -495,7 +496,7 @@ LANGUAGES = {
         ],
         "sidebar_chat_ex": "🎙️ Sohbet Örnekleri",
         "chat_examples": [
-            ("🗣️ (مَجْر۪ىٰهَا) Telaffuzu", "Hud Suresindeki (مَجْر۪ىٰهَا) kelimesi nasıl telaffuz edilir?"),
+            ("🗣️ (تَأْمَنَّا) Telaffuzu", "Yusuf Suresindeki (تَأْمَنَّا) kelimesi nasıl telaffuz edilir?"),
             ("📖 Fatiha Tecvidi", "Fatiha Suresinin ilk üç ayetinin telaffuzunu ve tecvidini açıklayın."),
             ("💡 Tefsir ve Tevil Farkı", "Kur'an ilimlerinde tefsir ve tevil arasındaki fark nedir?"),
         ],
@@ -595,7 +596,7 @@ LANGUAGES = {
         ],
         "sidebar_chat_ex": "🎙️ Contoh Pertanyaan",
         "chat_examples": [
-            ("🗣️ Pelafalan (مَجْر۪ىٰهَا)", "Bagaimana cara melafalkan kata (مَجْر۪ىٰهَا) dalam Surah Hud dan hukum tajwidnya?"),
+            ("🗣️ Pelafalan (تَأْمَنَّا)", "Bagaimana cara melafalkan kata (تَأْمَنَّا) dalam Surah Yusuf dan hukum tajwidnya?"),
             ("📖 Tajwid Al-Fatihah", "Jelaskan cara baca dan hukum tajwid 3 ayat pertama Surah Al-Fatihah."),
             ("💡 Tafsir vs Ta'wil", "Apa perbedaan antara Tafsir dan Ta'wil dalam ilmu Al-Qur'an?"),
         ],
@@ -1217,7 +1218,7 @@ ul[role="listbox"] li, [data-baseweb="menu"] li {color: __TEXT__ !important;}
 }
 .quran-meta {
     display: inline-block; margin-top: 0.8rem; background: __PRIMARY_BG__; color: __ON_PRIMARY__ !important;
-    padding: 5px 18px; border-radius: 999px; font-size: 0.98rem; font-weight: 800;
+    padding: 8px 16px; border-radius: 10px; font-size: 0.98rem; font-weight: 800; line-height: 1.7; max-width: 100%;
 }
 
 /* ---------- بطاقات التفسير ---------- */
@@ -1480,6 +1481,14 @@ def get_app_url() -> str:
     except Exception:
         pass
     return os.getenv("APP_URL", "").strip()
+
+
+SPLIT_RE = re.compile(r"\s*=+\s*SPLIT\s*=+\s*", re.IGNORECASE)
+
+
+def split_parts(text: str) -> list:
+    """يقسّم ناتج النموذج إلى أجزائه مهما اختلف شكل الفاصل (حروف صغيرة، مسافات، عدد علامات =)."""
+    return [p.strip() for p in SPLIT_RE.split(text or "")]
 
 
 def get_feedback_url() -> str:
@@ -2062,38 +2071,40 @@ def render_audio_player(text_to_read: str, tts_lang: str, play_label: str, stop_
     if not clean_text:
         return
 
+    # صوت edge-tts إن توفر (يُضمَّن في المشغّل ليكون له زر إيقاف واضح)، وإلا قارئ المتصفح الاحتياطي
     mp3_bytes = _get_cached_tts_audio(clean_text, tts_lang)
+    btn = ("flex:1 1 0; min-width:0; border-radius:14px; padding:12px 10px; font-size:16px; "
+           "font-weight:bold; cursor:pointer; font-family:'Tajawal',Arial,sans-serif;")
+    head = (f'<div style="direction:{dir_str}; display:flex; gap:10px; width:100%; box-sizing:border-box;">'
+            f'<button id="pl" style="{btn} background:#0C7F61; color:#fff; border:2px solid #E7C766;">{play_label}</button>'
+            f'<button id="st" style="{btn} background:#B42318; color:#fff; border:2px solid #7A1710;">{stop_label}</button>'
+            '</div>')
     if mp3_bytes:
-        st.audio(mp3_bytes, format="audio/mp3")
-        return
-
-    # احتياطي تلقائي عبر قارئ المتصفح إذا لم يتوفر edge-tts أو تعذّر التوليد
-    payload = json.dumps(clean_text, ensure_ascii=False)
-    lang_json = json.dumps(tts_lang)
-    html_code = f"""
-    <div style="direction:{dir_str}; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-family:'Tajawal',sans-serif;">
-      <button onclick="speakText()" style="background:#0C7F61; color:#fff; border:2px solid #E7C766; border-radius:14px; padding:10px 18px; font-size:16px; font-weight:bold; cursor:pointer;">
-        {play_label}
-      </button>
-      <button onclick="stopText()" style="background:#B42318; color:#fff; border:none; border-radius:14px; padding:10px 18px; font-size:16px; font-weight:bold; cursor:pointer;">
-        {stop_label}
-      </button>
-    </div>
-    <script>
-      function speakText() {{
-        if (!('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance({payload});
-        utter.lang = {lang_json};
-        utter.rate = 0.92;
-        window.speechSynthesis.speak(utter);
-      }}
-      function stopText() {{
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      }}
-    </script>
-    """
-    components.html(html_code, height=56)
+        b64 = base64.b64encode(mp3_bytes).decode("ascii")
+        script = (
+            f'<audio id="au" preload="auto" src="data:audio/mpeg;base64,{b64}"></audio>'
+            "<script>const a=document.getElementById('au');"
+            "document.getElementById('pl').onclick=function(){a.play();};"
+            "document.getElementById('st').onclick=function(){a.pause();a.currentTime=0;};"
+            "</script>"
+        )
+    else:
+        payload = json.dumps(clean_text, ensure_ascii=False)
+        lang_json = json.dumps(tts_lang)
+        script = (
+            "<script>"
+            "document.getElementById('pl').onclick=function(){"
+            "if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();"
+            f"const u=new SpeechSynthesisUtterance({payload});u.lang={lang_json};u.rate=0.92;"
+            "window.speechSynthesis.speak(u);};"
+            "document.getElementById('st').onclick=function(){"
+            "if('speechSynthesis' in window)window.speechSynthesis.cancel();};"
+            "</script>"
+        )
+    components.html(
+        '<body style="margin:0;padding:2px;background:transparent;">' + head + script + "</body>",
+        height=64,
+    )
 
 
 # ================= مكوّن مشاركة الموقع =================
@@ -2572,7 +2583,7 @@ if st.session_state.app_mode == "cards":
                             _box = st.empty()
                             raw_output = try_fast_tafsir(
                                 api_key, active_ref, _book_idx, tafsir_choice, T["ai_lang_name"], active_query,
-                                lambda txt: _box.markdown(txt.replace("===SPLIT===", "\n\n---\n\n")),
+                                lambda txt: _box.markdown(SPLIT_RE.sub("\n\n---\n\n", txt)),
                             )
                             _box.empty()
                         if raw_output is None:
@@ -2589,11 +2600,11 @@ if st.session_state.app_mode == "cards":
                         st.caption("↩ fast path failed: " + TIMINGS["fast_fail"])
 
     if st.session_state.last_result:
-        parts = [p.strip() for p in st.session_state.last_result.split("===SPLIT===")]
+        parts = split_parts(st.session_state.last_result)
 
         if len(parts) >= 3:
             verse_text = re.sub(r"[﴿﴾]", "", parts[0]).strip()
-            verse_meta = parts[1]
+            verse_meta = re.sub(r"\s+", " ", (parts[1].strip().splitlines() or [""])[0]).strip()[:140]
             tafsir_body = parts[2]
             vocab_body = parts[3] if len(parts) > 3 and parts[3] else tafsir_body
             benefits_body = parts[4] if len(parts) > 4 and parts[4] else tafsir_body
