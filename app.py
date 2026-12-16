@@ -2067,7 +2067,7 @@ def _get_cached_tts_audio(clean_text: str, tts_lang: str) -> bytes | None:
 
 
 def render_audio_player(text_to_read: str, tts_lang: str, play_label: str, stop_label: str, dir_str: str):
-    clean_text = re.sub(r"[#*`_﴿﴾]", "", text_to_read or "").strip()[:2500]
+    clean_text = re.sub(r"[#*`_﴿﴾]", "", text_to_read or "").strip()[:4000]
     if not clean_text:
         return
 
