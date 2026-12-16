@@ -45,7 +45,6 @@ LANGUAGES = {
         "a11y_bar_title": "👁️ إعدادات اللغة والرؤية (لكبار السن وبُعد وقُصر النظر)",
         "settings_btn": "⚙️ الإعدادات والرؤية",
         "font_label": "🔠 حجم الخط",
-        "menu_label": "القائمة",
         "share_btn": "🔗 شارك الموقع",
         "share_title": "شارك مُيَسِّر مع أحبابك",
         "share_desc": "انشر الخير: أرسل رابط المنصة لأهلك وأصدقائك لينتفعوا بتفسير القرآن الكريم الموثّق.",
@@ -134,7 +133,6 @@ LANGUAGES = {
         "a11y_bar_title": "👁️ Language & Vision Accessibility (Seniors, Farsighted & Nearsighted)",
         "settings_btn": "⚙️ Settings & Vision",
         "font_label": "🔠 Text size",
-        "menu_label": "Menu",
         "share_btn": "🔗 Share site",
         "share_title": "Share Muyassir with your loved ones",
         "share_desc": "Spread the benefit: send the link to family and friends to explore authentic Quran Tafsir.",
@@ -223,7 +221,6 @@ LANGUAGES = {
         "a11y_bar_title": "👁️ زبان اور بصارت کی ترتیبات (بزرگوں اور نظر کی کمزوری کے لیے)",
         "settings_btn": "⚙️ ترتیبات اور بصارت",
         "font_label": "🔠 فونٹ کا سائز",
-        "menu_label": "مینو",
         "share_btn": "🔗 سائٹ شیئر کریں",
         "share_title": "مُیَسِّر اپنے پیاروں کے ساتھ شیئر کریں",
         "share_desc": "خیر پھیلائیں: لنک اہلِ خانہ اور دوستوں کو بھیجیں تاکہ وہ مستند تفسیرِ قرآن سے فائدہ اٹھائیں۔",
@@ -312,7 +309,6 @@ LANGUAGES = {
         "a11y_bar_title": "👁️ Langue et Accessibilité Visuelle (Seniors, Hypermétropie & Myopie)",
         "settings_btn": "⚙️ Réglages & Vision",
         "font_label": "🔠 Taille du texte",
-        "menu_label": "Menu",
         "share_btn": "🔗 Partager le site",
         "share_title": "Partagez Muyassir avec vos proches",
         "share_desc": "Faites connaître la plateforme à votre famille et vos amis pour découvrir le Tafsir authentique du Coran.",
@@ -401,7 +397,6 @@ LANGUAGES = {
         "a11y_bar_title": "👁️ Dil ve Görme Erişilebilirliği (Yaşlılar, Yakın ve Uzak Görme)",
         "settings_btn": "⚙️ Ayarlar ve Görünüm",
         "font_label": "🔠 Yazı boyutu",
-        "menu_label": "Menü",
         "share_btn": "🔗 Siteyi paylaş",
         "share_title": "Muyassir'i sevdiklerinizle paylaşın",
         "share_desc": "Bağlantıyı aile ve arkadaşlarınıza gönderin; güvenilir Kur'an tefsirinden faydalansınlar.",
@@ -490,7 +485,6 @@ LANGUAGES = {
         "a11y_bar_title": "👁️ Bahasa & Aksesibilitas Penglihatan (Lansia, Rabun Jauh & Rabun Dekat)",
         "settings_btn": "⚙️ Pengaturan & Penglihatan",
         "font_label": "🔠 Ukuran huruf",
-        "menu_label": "Menu",
         "share_btn": "🔗 Bagikan situs",
         "share_title": "Bagikan Muyassir kepada orang tercinta",
         "share_desc": "Kirim tautan ke keluarga dan teman agar mereka dapat mempelajari tafsir Al-Qur'an yang tepercaya.",
@@ -590,7 +584,6 @@ if "chat_history" not in st.session_state:
 if "pending_chat_prompt" not in st.session_state:
     st.session_state.pending_chat_prompt = ""
 
-# القيم الافتراضية لحجم الخط وتباعد الأسطر لكل نمط رؤية
 VISION_PRESETS = {
     "standard": (1.0, "2.25"),
     "seniors": (1.35, "2.6"),
@@ -637,13 +630,11 @@ def set_mode(mode: str):
 def trigger_example(prompt_value: str):
     st.session_state.app_mode = "cards"
     st.session_state.trigger_query = prompt_value
-    st.session_state.close_sidebar = True
 
 
 def trigger_chat_example(prompt_value: str):
     st.session_state.app_mode = "chat"
     st.session_state.pending_chat_prompt = prompt_value
-    st.session_state.close_sidebar = True
 
 
 def ask_chat_about_verse(prompt_value: str):
@@ -776,15 +767,38 @@ SIDEBAR_LOGO_SVG = LOGO_SVG.replace('width="74" height="74"', 'width="56" height
 HERO_LOGO_SVG = LOGO_SVG.replace('width="74" height="74"', 'width="72" height="72"')
 
 # ================= CSS الديناميكي للغات وأنماط الرؤية =================
-# قالب عادي (غير f-string) تُستبدل فيه الرموز __NAME__ بالقيم المحسوبة أعلاه.
 CSS_TEMPLATE = """
 @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800;900&display=swap');
 
 #MainMenu {visibility: hidden;}
 footer {visibility: hidden;}
-[data-testid="stToolbar"] {visibility: hidden;}
 [data-testid="stDecoration"] {display: none;}
-[data-testid="stHeader"] {background: transparent;}
+[data-testid="stHeader"] {background: transparent !important; pointer-events: none;}
+[data-testid="stHeader"] button,
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapsedControl"] {pointer-events: auto !important;}
+
+/* إخفاء شريط تغيير عرض القائمة الجانبية عند إغلاقها لمنع أي خط عمودي عالق */
+section[data-testid="stSidebar"][aria-expanded="false"] [style*="col-resize"],
+section[data-testid="stSidebar"][aria-expanded="false"] + div[style*="col-resize"],
+[data-testid="stSidebarResizeHandle"] {
+    display: none !important;
+}
+
+/* تنسيق زر فتح القائمة الجانبية الأصلي */
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapsedControl"] button {
+    background: __PRIMARY_BG__ !important;
+    color: __ON_PRIMARY__ !important;
+    border: 1.5px solid #E7C766 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35) !important;
+}
+[data-testid="stExpandSidebarButton"] svg,
+[data-testid="stSidebarCollapsedControl"] button svg {
+    fill: __ON_PRIMARY__ !important;
+    color: __ON_PRIMARY__ !important;
+}
 
 /* ---------- الأساس: الاتجاه والخط ---------- */
 html {-webkit-text-size-adjust: 100%; scroll-behavior: smooth;}
@@ -799,7 +813,7 @@ html, body, .stApp, .stApp button, .stApp input, .stApp textarea, [data-baseweb]
 .stApp {background: __APP_BG__; color: __TEXT__; font-size: 1.05rem;}
 .block-container {
     max-width: 1180px;
-    padding-top: 1.2rem;
+    padding-top: 2.6rem;
     padding-bottom: 7rem;
     padding-left: clamp(1rem, 3vw, 2.5rem);
     padding-right: clamp(1rem, 3vw, 2.5rem);
@@ -822,7 +836,7 @@ html, body, .stApp, .stApp button, .stApp input, .stApp textarea, [data-baseweb]
 
 /* ---------- الشريط العلوي ---------- */
 .st-key-topbar [data-testid="stHorizontalBlock"] {align-items: center; gap: 0.7rem;}
-.topbar-brand {display: flex; align-items: center; gap: 0.7rem; min-height: 48px;}
+.topbar-brand {display: flex; align-items: center; gap: 0.7rem; min-height: 48px; padding-inline-start: 2.4rem;}
 .topbar-title {font-weight: 900; font-size: 1.45rem; color: __TEXT__;}
 .topbar-sub {font-weight: 600; font-size: 0.95rem; color: __MUTED__;}
 
@@ -954,7 +968,7 @@ html, body, .stApp, .stApp button, .stApp input, .stApp textarea, [data-baseweb]
 ul[role="listbox"], [data-baseweb="menu"] {background: __CARD__ !important;}
 ul[role="listbox"] li, [data-baseweb="menu"] li {color: __TEXT__ !important;}
 
-/* ---------- الأزرار (لون النص صريح على كل العناصر الداخلية) ---------- */
+/* ---------- الأزرار ---------- */
 .stButton > button, .stDownloadButton > button {
     min-height: __BTN_MIN_H__ !important;
     padding: __BTN_PAD__ !important;
@@ -1127,60 +1141,6 @@ section[data-testid="stSidebar"] .stButton > button {
     direction: ltr; display: inline-block;
 }
 
-/* ---------- القائمة الجانبية في الجوال: درج منزلق بزر ☰ ---------- */
-.muy-toggle, .muy-backdrop {display: none;}
-/* القائمة المغلقة تختفي كلياً (لا تترك شريطاً) في كل الأحجام، وزرنا ☰ هو المفتاح الموحّد */
-section[data-testid="stSidebar"][aria-expanded="false"] {display: none !important;}
-[data-testid="stSidebarResizeHandle"], [data-testid="stSidebarResizer"] {display: none !important;}
-.muy-hide-handle {display: none !important; width: 0 !important; min-width: 0 !important; border: 0 !important; background: none !important;}
-html.muy-has-toggle [data-testid="stExpandSidebarButton"],
-html.muy-has-toggle [data-testid="stSidebarCollapsedControl"],
-html.muy-has-toggle [data-testid="collapsedControl"] {display: none !important;}
-/* كمبيوتر وآيباد: مقبض ☰ جانبي يظهر فقط حين تكون القائمة مغلقة */
-@media (min-width: 769px) {
-    .muy-toggle {
-        display: flex; align-items: center; justify-content: center;
-        position: fixed; top: 50%; transform: translateY(-50%); inset-inline-start: 8px;
-        width: 40px; height: 72px; padding: 0; border-radius: 14px;
-        border: 1.5px solid #E7C766; background: __PRIMARY_BG__; color: __ON_PRIMARY__;
-        font-family: 'Tajawal', sans-serif; font-size: 1.4rem; font-weight: 800; line-height: 1;
-        cursor: pointer; z-index: 1000003; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.55);
-    }
-    .muy-toggle:hover {filter: brightness(1.08);}
-    .muy-toggle.muy-open {display: none;}
-}
-@media (max-width: 768px) {
-
-    section[data-testid="stSidebar"] {
-        position: fixed !important;
-        top: 0 !important; bottom: 0 !important;
-        height: 100vh !important; height: 100dvh !important;
-        width: min(80vw, 320px) !important; min-width: 0 !important; max-width: none !important;
-        z-index: 1000001 !important;
-        left: auto !important; right: auto !important;
-        inset-inline-start: 0 !important;
-        transform: none !important; margin: 0 !important;
-        overflow-y: auto !important;
-        box-shadow: 0 0 44px rgba(0, 0, 0, 0.38);
-    }
-    .muy-toggle {
-        display: flex; align-items: center; justify-content: center;
-        position: fixed; top: 10px; inset-inline-start: 12px;
-        width: 46px; height: 46px; padding: 0; border-radius: 14px;
-        border: 1.5px solid #E7C766; background: __PRIMARY_BG__; color: __ON_PRIMARY__;
-        font-family: 'Tajawal', sans-serif; font-size: 1.45rem; font-weight: 800; line-height: 1;
-        cursor: pointer; z-index: 1000003; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.55);
-        -webkit-tap-highlight-color: transparent;
-    }
-    .muy-toggle.muy-open {inset-inline-start: calc(min(80vw, 320px) + 10px);}
-    .muy-backdrop {
-        display: block; position: fixed; inset: 0; z-index: 1000000;
-        background: rgba(8, 20, 16, 0.55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
-        opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
-    }
-    .muy-backdrop.muy-show {opacity: 1; pointer-events: auto;}
-}
-
 /* ---------- جهاز لوحي (آيباد) ---------- */
 @media (min-width: 769px) and (max-width: 1100px) {
     .block-container {max-width: 100%;}
@@ -1189,7 +1149,7 @@ html.muy-has-toggle [data-testid="collapsedControl"] {display: none !important;}
 
 /* ---------- جوال ---------- */
 @media (max-width: 768px) {
-    .block-container {padding-top: 4.2rem; padding-bottom: 7.5rem;}
+    .block-container {padding-top: 3.4rem; padding-bottom: 7.5rem;}
     .hero-logo svg {width: 52px; height: 52px;}
     .hero-flex {align-items: flex-start;}
     .hero-subtitle {line-height: 1.7;}
@@ -1486,22 +1446,15 @@ html, body {margin: 0; padding: 0; background: transparent; font-family: 'Tajawa
     });
   }
 
-  function fit() {
-    try { window.frameElement.style.height = (document.documentElement.scrollHeight + 4) + "px"; } catch (e) {}
-  }
   var s = document.createElement("script");
   s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
   s.onload = function () {
     try {
-      new QRCode(document.getElementById("qr"), { text: url || "https://", width: 124, height: 124, colorDark: "#0A6B52", colorLight: "#ffffff" });
+      new QRCode(document.getElementById("qr"), { text: url || "https://", width: 120, height: 120, colorDark: "#0A6B52", colorLight: "#ffffff" });
     } catch (e) { document.getElementById("qrwrap").style.display = "none"; }
-    fit();
   };
-  s.onerror = function () { document.getElementById("qrwrap").style.display = "none"; fit(); };
+  s.onerror = function () { document.getElementById("qrwrap").style.display = "none"; };
   document.head.appendChild(s);
-  window.addEventListener("load", fit);
-  setTimeout(fit, 400);
-  try { new ResizeObserver(fit).observe(document.body); } catch (e) {}
 })();
 </script>
 """
@@ -1511,7 +1464,7 @@ def _js(value) -> str:
     return json.dumps(value, ensure_ascii=False).replace("</", "<\\/")
 
 
-def render_share(height: int):
+def render_share(height: int = 230):
     """يعرض خانة المشاركة: رابط قابل للنسخ + واتساب/تيليجرام/X/فيسبوك/بريد + مشاركة الجهاز + رمز QR."""
     labels = {
         "copy": T["share_copy"],
@@ -1539,137 +1492,6 @@ def render_share(height: int):
     components.html(share_html, height=height)
 
 
-
-# ================= مساعد القائمة الجانبية للجوال (زر فتح/إغلاق + إغلاق تلقائي) =================
-SIDEBAR_BOOT_JS = r"""
-(function () {
-  if (window.muySidebar) { return; }
-  var D = document;
-  function isMobile() { return window.innerWidth <= 768; }
-  function sidebar() { return D.querySelector('section[data-testid="stSidebar"]'); }
-  function expanded() {
-    var s = sidebar();
-    return !!s && s.getAttribute("aria-expanded") === "true";
-  }
-  function clickFirst(selectors) {
-    for (var i = 0; i < selectors.length; i++) {
-      var el = D.querySelector(selectors[i]);
-      if (el) { el.click(); return true; }
-    }
-    return false;
-  }
-  function openSidebar() {
-    clickFirst([
-      '[data-testid="stExpandSidebarButton"]',
-      '[data-testid="stSidebarCollapsedControl"] button',
-      '[data-testid="collapsedControl"] button',
-      '[data-testid="stSidebarCollapsedControl"]',
-      '[data-testid="collapsedControl"]'
-    ]);
-  }
-  function closeSidebar() {
-    clickFirst([
-      '[data-testid="stSidebarCollapseButton"] button',
-      '[data-testid="stSidebarCollapseButton"]',
-      '[data-testid="baseButton-header"]'
-    ]);
-  }
-  var toggle = D.createElement("button");
-  toggle.id = "muy-toggle";
-  toggle.type = "button";
-  toggle.className = "muy-toggle";
-  var back = D.createElement("div");
-  back.id = "muy-backdrop";
-  back.className = "muy-backdrop";
-  D.body.appendChild(back);
-  D.body.appendChild(toggle);
-  toggle.addEventListener("click", function () { if (expanded()) { closeSidebar(); } else { openSidebar(); } });
-  back.addEventListener("click", function () { closeSidebar(); });
-  D.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && isMobile() && expanded()) { closeSidebar(); } });
-  function hideHandles(e) {
-    var s = sidebar();
-    if (!s || !s.parentElement) { return; }
-    var kids = s.parentElement.children;
-    for (var i = 0; i < kids.length; i++) {
-      var c = kids[i];
-      if (c === s) { continue; }
-      var isHandle = false;
-      try {
-        var tid = (c.getAttribute("data-testid") || "").toLowerCase();
-        isHandle = tid.indexOf("resiz") !== -1 || window.getComputedStyle(c).cursor === "col-resize" || c.getAttribute("role") === "separator";
-      } catch (err) {}
-      if (!isHandle) { continue; }
-      if (e) { c.classList.remove("muy-hide-handle"); } else { c.classList.add("muy-hide-handle"); }
-    }
-  }
-  function sync() {
-    var e = expanded();
-    hideHandles(e);
-    var icon = e ? "✕" : "☰";
-    if (toggle.textContent !== icon) { toggle.textContent = icon; }
-    toggle.setAttribute("aria-pressed", e ? "true" : "false");
-    if (e) { toggle.classList.add("muy-open"); back.classList.add("muy-show"); }
-    else { toggle.classList.remove("muy-open"); back.classList.remove("muy-show"); }
-  }
-  // نراقب aria-expanded للقائمة الجانبية فقط، ونتجاهل أي تغيير يصدر عن عناصرنا حتى لا تتكوّن حلقة لا نهائية.
-  new MutationObserver(function (mutations) {
-    for (var i = 0; i < mutations.length; i++) {
-      var t = mutations[i].target;
-      if (t === toggle || t === back) { continue; }
-      sync();
-      return;
-    }
-  }).observe(D.body, { attributes: true, subtree: true, attributeFilter: ["aria-expanded"] });
-  window.addEventListener("resize", sync);
-  D.documentElement.classList.add("muy-has-toggle");
-  window.muySidebar = {
-    setLabel: function (label) { toggle.setAttribute("aria-label", label); toggle.setAttribute("title", label); },
-    closeIfMobile: function () { if (isMobile() && expanded()) { closeSidebar(); } },
-    sync: sync
-  };
-  sync();
-})();
-"""
-
-SIDEBAR_HELPER_TEMPLATE = """
-<script>
-(function () {
-  try {
-    var P = window.parent;
-    var BOOT = __M_BOOT__;
-    var LABEL = __M_LABEL__;
-    var CLOSE = __M_CLOSE__;
-    if (!P.muySidebar) {
-      var s = P.document.createElement("script");
-      s.id = "muy-sidebar-js";
-      s.textContent = BOOT;
-      P.document.head.appendChild(s);
-    }
-    P.muySidebar.setLabel(LABEL);
-    P.muySidebar.sync();
-    if (CLOSE) { setTimeout(function () { P.muySidebar.closeIfMobile(); }, 180); }
-  } catch (e) {}
-})();
-</script>
-<!-- nonce: __M_NONCE__ -->
-"""
-
-
-def render_sidebar_helper(close_now: bool):
-    """يحقن زر ☰ ثابتاً في الجوال، ويغلق القائمة الجانبية تلقائياً بعد اختيار مثال منها."""
-    if close_now:
-        st.session_state.sb_nonce = st.session_state.get("sb_nonce", 0) + 1
-    helper_html = SIDEBAR_HELPER_TEMPLATE
-    for name, value in {
-        "M_BOOT": _js(SIDEBAR_BOOT_JS),
-        "M_LABEL": _js(T["menu_label"]),
-        "M_CLOSE": "true" if close_now else "false",
-        "M_NONCE": str(st.session_state.get("sb_nonce", 0)),
-    }.items():
-        helper_html = helper_html.replace(f"__{name}__", value)
-    components.html(helper_html, height=0)
-
-
 # ================= الشريط العلوي: عنوان مصغّر + مشاركة + الإعدادات =================
 with st.container(key="topbar"):
     top_brand_col, top_share_col, top_settings_col = st.columns([3.2, 1.5, 1.9])
@@ -1687,7 +1509,7 @@ with st.container(key="topbar"):
         with st.popover(T["share_btn"]):
             st.markdown(f'<div class="share-title">{T["share_title"]}</div>', unsafe_allow_html=True)
             st.markdown(f'<div class="share-desc">{T["share_desc"]}</div>', unsafe_allow_html=True)
-            render_share(height=330)
+            render_share(height=240)
 
     with top_settings_col:
         with st.popover(T["settings_btn"]):
@@ -2036,7 +1858,7 @@ else:
 with st.container(key="sharecard"):
     st.markdown(f'<div class="share-title">{T["share_title"]}</div>', unsafe_allow_html=True)
     st.markdown(f'<div class="share-desc">{T["share_desc"]}</div>', unsafe_allow_html=True)
-    render_share(height=210)
+    render_share(height=230)
 
 # ================= التذييل الأكاديمي المطلوب =================
 footer_html = (
@@ -2046,6 +1868,3 @@ footer_html = (
     "</div>"
 )
 st.markdown(footer_html, unsafe_allow_html=True)
-
-# مساعد القائمة الجانبية (يُستدعى آخر شيء حتى لا يؤثر على ترتيب العناصر)
-render_sidebar_helper(bool(st.session_state.pop("close_sidebar", False)))
