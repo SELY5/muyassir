@@ -3,6 +3,7 @@ import concurrent.futures
 import json
 import os
 import re
+import urllib.parse
 import streamlit as st
 import streamlit.components.v1 as components
 from dotenv import load_dotenv
@@ -44,6 +45,15 @@ LANGUAGES = {
         "a11y_bar_title": "👁️ إعدادات اللغة والرؤية (لكبار السن وبُعد وقُصر النظر)",
         "settings_btn": "⚙️ الإعدادات والرؤية",
         "font_label": "🔠 حجم الخط",
+        "share_btn": "🔗 شارك الموقع",
+        "share_title": "شارك مُيَسِّر مع أحبابك",
+        "share_desc": "انشر الخير: أرسل رابط المنصة لأهلك وأصدقائك لينتفعوا بتفسير القرآن الكريم الموثّق.",
+        "share_copy": "📋 نسخ الرابط",
+        "share_copied": "✅ تم النسخ",
+        "share_native": "📤 مشاركة",
+        "share_text": "مُيَسِّر — منصة ذكية لتفسير القرآن الكريم الموثّق ومعاني المفردات والنطق والتجويد:",
+        "share_mail": "البريد",
+        "share_qr": "امسح الرمز للفتح",
         "lang_label": "🌐 لغة الواجهة والشرح:",
         "vision_label": "👓 نمط الرؤية المريح:",
         "vision_modes": {
@@ -123,6 +133,15 @@ LANGUAGES = {
         "a11y_bar_title": "👁️ Language & Vision Accessibility (Seniors, Farsighted & Nearsighted)",
         "settings_btn": "⚙️ Settings & Vision",
         "font_label": "🔠 Text size",
+        "share_btn": "🔗 Share site",
+        "share_title": "Share Muyassir with your loved ones",
+        "share_desc": "Spread the benefit: send the link to family and friends to explore authentic Quran Tafsir.",
+        "share_copy": "📋 Copy link",
+        "share_copied": "✅ Copied",
+        "share_native": "📤 Share",
+        "share_text": "Muyassir — an AI platform for authentic Quran Tafsir, word meanings, pronunciation and Tajweed:",
+        "share_mail": "Email",
+        "share_qr": "Scan to open",
         "lang_label": "🌐 Language:",
         "vision_label": "👓 Vision Comfort Mode:",
         "vision_modes": {
@@ -202,6 +221,15 @@ LANGUAGES = {
         "a11y_bar_title": "👁️ زبان اور بصارت کی ترتیبات (بزرگوں اور نظر کی کمزوری کے لیے)",
         "settings_btn": "⚙️ ترتیبات اور بصارت",
         "font_label": "🔠 فونٹ کا سائز",
+        "share_btn": "🔗 سائٹ شیئر کریں",
+        "share_title": "مُیَسِّر اپنے پیاروں کے ساتھ شیئر کریں",
+        "share_desc": "خیر پھیلائیں: لنک اہلِ خانہ اور دوستوں کو بھیجیں تاکہ وہ مستند تفسیرِ قرآن سے فائدہ اٹھائیں۔",
+        "share_copy": "📋 لنک کاپی کریں",
+        "share_copied": "✅ کاپی ہو گیا",
+        "share_native": "📤 شیئر",
+        "share_text": "مُیَسِّر — مستند تفسیرِ قرآن، الفاظ کے معانی، تلفظ اور تجوید کا ذہین پلیٹ فارم:",
+        "share_mail": "ای میل",
+        "share_qr": "کھولنے کے لیے اسکین کریں",
         "lang_label": "🌐 زبان منتخب کریں:",
         "vision_label": "👓 بصارت کا آرام دہ موڈ:",
         "vision_modes": {
@@ -281,6 +309,15 @@ LANGUAGES = {
         "a11y_bar_title": "👁️ Langue et Accessibilité Visuelle (Seniors, Hypermétropie & Myopie)",
         "settings_btn": "⚙️ Réglages & Vision",
         "font_label": "🔠 Taille du texte",
+        "share_btn": "🔗 Partager le site",
+        "share_title": "Partagez Muyassir avec vos proches",
+        "share_desc": "Faites connaître la plateforme à votre famille et vos amis pour découvrir le Tafsir authentique du Coran.",
+        "share_copy": "📋 Copier le lien",
+        "share_copied": "✅ Copié",
+        "share_native": "📤 Partager",
+        "share_text": "Muyassir — plateforme IA pour le Tafsir authentique du Coran, le sens des mots, la prononciation et le Tajwid :",
+        "share_mail": "E-mail",
+        "share_qr": "Scannez pour ouvrir",
         "lang_label": "🌐 Langue :",
         "vision_label": "👓 Mode de Confort Visuel :",
         "vision_modes": {
@@ -360,6 +397,15 @@ LANGUAGES = {
         "a11y_bar_title": "👁️ Dil ve Görme Erişilebilirliği (Yaşlılar, Yakın ve Uzak Görme)",
         "settings_btn": "⚙️ Ayarlar ve Görünüm",
         "font_label": "🔠 Yazı boyutu",
+        "share_btn": "🔗 Siteyi paylaş",
+        "share_title": "Muyassir'i sevdiklerinizle paylaşın",
+        "share_desc": "Bağlantıyı aile ve arkadaşlarınıza gönderin; güvenilir Kur'an tefsirinden faydalansınlar.",
+        "share_copy": "📋 Bağlantıyı kopyala",
+        "share_copied": "✅ Kopyalandı",
+        "share_native": "📤 Paylaş",
+        "share_text": "Muyassir — güvenilir Kur'an tefsiri, kelime anlamları, telaffuz ve tecvid için yapay zeka platformu:",
+        "share_mail": "E-posta",
+        "share_qr": "Açmak için tarayın",
         "lang_label": "🌐 Dil Seçimi:",
         "vision_label": "👓 Görünüm Modu:",
         "vision_modes": {
@@ -439,6 +485,15 @@ LANGUAGES = {
         "a11y_bar_title": "👁️ Bahasa & Aksesibilitas Penglihatan (Lansia, Rabun Jauh & Rabun Dekat)",
         "settings_btn": "⚙️ Pengaturan & Penglihatan",
         "font_label": "🔠 Ukuran huruf",
+        "share_btn": "🔗 Bagikan situs",
+        "share_title": "Bagikan Muyassir kepada orang tercinta",
+        "share_desc": "Kirim tautan ke keluarga dan teman agar mereka dapat mempelajari tafsir Al-Qur'an yang tepercaya.",
+        "share_copy": "📋 Salin tautan",
+        "share_copied": "✅ Tersalin",
+        "share_native": "📤 Bagikan",
+        "share_text": "Muyassir — platform AI untuk tafsir Al-Qur'an tepercaya, arti kosakata, pelafalan, dan tajwid:",
+        "share_mail": "Email",
+        "share_qr": "Pindai untuk membuka",
         "lang_label": "🌐 Bahasa:",
         "vision_label": "👓 Mode Kenyamanan Mata:",
         "vision_modes": {
@@ -529,7 +584,7 @@ if "chat_history" not in st.session_state:
 if "pending_chat_prompt" not in st.session_state:
     st.session_state.pending_chat_prompt = ""
 
-# القيم الافتراضية لتباعد الأسطر وحجم الخط لكل نمط رؤية
+# القيم الافتراضية لحجم الخط وتباعد الأسطر لكل نمط رؤية
 VISION_PRESETS = {
     "standard": (1.0, "2.25"),
     "seniors": (1.35, "2.6"),
@@ -607,6 +662,7 @@ if v_mode == "high_contrast":
     app_solid = "#FFFFFF"
     card_bg = "#FFFFFF"
     input_bg = "#FFFFFF"
+    mint = "#FFFFFF"
     sidebar_bg = "#F4F4F4"
     text_main = "#000000"
     text_muted = "#111111"
@@ -615,6 +671,7 @@ if v_mode == "high_contrast":
     accent_bg = "#000000"
     accent_text = "#FFD700"
     primary = "#000000"
+    primary_bg = "#000000"
     on_primary = "#FFD700"
     quran_bg = "#FFFDF0"
     quran_text = "#000000"
@@ -624,45 +681,60 @@ elif v_mode == "dark_comfort":
     app_solid = "#0B1220"
     card_bg = "#131C31"
     input_bg = "#0F172A"
+    mint = "#16243C"
     sidebar_bg = "#0F172A"
     text_main = "#F8FAFC"
     text_muted = "#CBD5E1"
     border_col = "#334155"
     border_w = "1.5px"
-    accent_bg = "#064E3B"
-    accent_text = "#FDE68A"
-    primary = "#0B6E53"
+    accent_bg = "linear-gradient(135deg, #0A5A46 0%, #0B6E53 100%)"
+    accent_text = "#FFE9A8"
+    primary = "#0C8466"
+    primary_bg = "linear-gradient(135deg, #0A7559 0%, #0C8466 100%)"
     on_primary = "#FFFFFF"
     quran_bg = "#182238"
     quran_text = "#FEF3C7"
-    shadow = "0 10px 30px -14px rgba(0, 0, 0, 0.6)"
+    shadow = "0 12px 32px -16px rgba(0, 0, 0, 0.7)"
 else:
-    app_bg = "radial-gradient(circle at top right, #f2f7f4 0%, #faf9f5 55%, #f3f1ea 100%)"
-    app_solid = "#FAF9F5"
+    app_bg = "radial-gradient(circle at 100% 0%, #e4f4ed 0%, #f6fbf8 45%, #fbfaf6 100%)"
+    app_solid = "#F6FBF8"
     card_bg = "#FFFFFF"
     input_bg = "#FFFFFF"
-    sidebar_bg = "#F6F9F7"
-    text_main = "#1E293B"
-    text_muted = "#475569"
-    border_col = "#D8E2DC"
+    mint = "#EAF6F1"
+    sidebar_bg = "#F1F8F5"
+    text_main = "#0F172A"
+    text_muted = "#3B4A5A"
+    border_col = "#D3E6DD"
     border_w = "1.2px"
-    accent_bg = "linear-gradient(135deg, #042f2e 0%, #064e3b 55%, #0b6e53 100%)"
-    accent_text = "#F7E396"
-    primary = "#064E3B"
+    accent_bg = "linear-gradient(135deg, #0A6B52 0%, #0B7658 55%, #0C8466 100%)"
+    accent_text = "#FFE9A8"
+    primary = "#0C8466"
+    primary_bg = "linear-gradient(135deg, #0A7559 0%, #0C8466 100%)"
     on_primary = "#FFFFFF"
-    quran_bg = "linear-gradient(180deg, #fffdf7 0%, #faf5e6 100%)"
-    quran_text = "#042F2E"
-    shadow = "0 10px 30px -14px rgba(15, 23, 42, 0.16)"
+    quran_bg = "linear-gradient(180deg, #fffdf7 0%, #faf3de 100%)"
+    quran_text = "#0A3D31"
+    shadow = "0 14px 34px -18px rgba(15, 23, 42, 0.28)"
 
 senior_like = v_mode in ("seniors", "high_contrast")
 btn_pad = "0.8rem 1.2rem" if senior_like else "0.6rem 1.1rem"
-btn_min_h = "54px" if senior_like else "46px"
-verse_font_rem = round(1.8 * scale, 2)
-verse_mobile_rem = round(1.4 * scale, 2)
-card_font_rem = round(1.08 * scale, 2)
-label_font_rem = round(1.0 * scale, 2)
-btn_font_rem = round(1.0 * scale, 2)
-head_font_rem = round(1.12 * scale, 2)
+btn_min_h = "56px" if senior_like else "48px"
+verse_font_rem = round(1.9 * scale, 2)
+verse_mobile_rem = round(1.45 * scale, 2)
+card_font_rem = round(1.12 * scale, 2)
+label_font_rem = round(1.05 * scale, 2)
+btn_font_rem = round(1.02 * scale, 2)
+head_font_rem = round(1.18 * scale, 2)
+
+# نقش هندسي إسلامي خفيف للترويسة
+_pattern_svg = (
+    "<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'>"
+    "<g fill='none' stroke='white' stroke-opacity='0.14' stroke-width='1.2'>"
+    "<rect x='14' y='14' width='36' height='36'/>"
+    "<rect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/>"
+    "<circle cx='32' cy='32' r='5'/>"
+    "</g></svg>"
+)
+pattern_uri = "data:image/svg+xml;utf8," + urllib.parse.quote(_pattern_svg)
 
 LOGO_SVG = (
     '<svg width="74" height="74" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">'
@@ -693,7 +765,7 @@ LOGO_SVG = (
 )
 
 SIDEBAR_LOGO_SVG = LOGO_SVG.replace('width="74" height="74"', 'width="56" height="56"')
-HERO_LOGO_SVG = LOGO_SVG.replace('width="74" height="74"', 'width="64" height="64"')
+HERO_LOGO_SVG = LOGO_SVG.replace('width="74" height="74"', 'width="72" height="72"')
 
 # ================= CSS الديناميكي للغات وأنماط الرؤية =================
 # قالب عادي (غير f-string) تُستبدل فيه الرموز __NAME__ بالقيم المحسوبة أعلاه.
@@ -707,6 +779,7 @@ footer {visibility: hidden;}
 [data-testid="stHeader"] {background: transparent;}
 
 /* ---------- الأساس: الاتجاه والخط ---------- */
+html {-webkit-text-size-adjust: 100%; scroll-behavior: smooth;}
 html, body, .stApp {direction: __DIR__;}
 html, body, .stApp, .stApp button, .stApp input, .stApp textarea, [data-baseweb],
 .stApp p, .stApp li, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
@@ -715,80 +788,102 @@ html, body, .stApp, .stApp button, .stApp input, .stApp textarea, [data-baseweb]
 [data-testid="stIconMaterial"], .material-icons, .material-symbols-rounded {
     font-family: 'Material Symbols Rounded' !important;
 }
-.stApp {background: __APP_BG__; color: __TEXT__;}
-.block-container {max-width: 1080px; padding-top: 1.3rem; padding-bottom: 6.5rem;}
+.stApp {background: __APP_BG__; color: __TEXT__; font-size: 1.05rem;}
+.block-container {
+    max-width: 1180px;
+    padding-top: 1.2rem;
+    padding-bottom: 7rem;
+    padding-left: clamp(1rem, 3vw, 2.5rem);
+    padding-right: clamp(1rem, 3vw, 2.5rem);
+}
 .stApp [data-testid="stMarkdownContainer"],
 .stApp [data-testid="stWidgetLabel"] p,
 .stApp [data-testid="stCaptionContainer"] {
     color: __TEXT__;
     text-align: __ALIGN__;
 }
+.stApp [data-testid="stWidgetLabel"] p {font-weight: 700; font-size: 1rem;}
 .stApp [data-testid="stCaptionContainer"] {color: __MUTED__;}
+:focus-visible {outline: 3px solid #F5C451 !important; outline-offset: 2px;}
 
-/* ---------- الشريط العلوي النحيف ---------- */
-.topbar-brand {
-    display: flex; align-items: center; gap: 0.7rem; min-height: 46px;
+@keyframes riseIn {from {opacity: 0; transform: translateY(10px);} to {opacity: 1; transform: translateY(0);}}
+@keyframes pulseDot {0%, 100% {box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);} 50% {box-shadow: 0 0 0 7px rgba(52, 211, 153, 0);}}
+@media (prefers-reduced-motion: reduce) {
+    * {animation: none !important; transition: none !important; scroll-behavior: auto !important;}
 }
-.topbar-title {font-weight: 900; font-size: 1.3rem; color: __TEXT__;}
-.topbar-sub {font-weight: 500; font-size: 0.9rem; color: __MUTED__;}
 
-[data-testid="stPopover"] {margin-inline-start: auto; width: fit-content;}
+/* ---------- الشريط العلوي ---------- */
+.st-key-topbar [data-testid="stHorizontalBlock"] {align-items: center; gap: 0.7rem;}
+.topbar-brand {display: flex; align-items: center; gap: 0.7rem; min-height: 48px;}
+.topbar-title {font-weight: 900; font-size: 1.45rem; color: __TEXT__;}
+.topbar-sub {font-weight: 600; font-size: 0.95rem; color: __MUTED__;}
+
+[data-testid="stPopover"] {width: 100%;}
 [data-testid="stPopover"] button {
-    min-height: 46px;
+    width: 100%;
+    min-height: 48px;
     border-radius: 16px !important;
     border: __BW__ solid __BORDER__ !important;
     background: __CARD__ !important;
-    color: __TEXT__ !important;
-    font-weight: 800 !important;
     box-shadow: __SHADOW__;
+    font-weight: 800 !important;
 }
+[data-testid="stPopover"] button, [data-testid="stPopover"] button * {color: __TEXT__ !important;}
 [data-testid="stPopoverBody"] {
     background: __CARD__ !important;
     border: __BW__ solid __BORDER__;
     border-radius: 16px;
     padding: 1.1rem 1.2rem;
-    min-width: min(380px, 90vw);
+    min-width: min(400px, 92vw);
 }
-.pop-title {
-    font-weight: 800; font-size: 0.95rem; color: __MUTED__;
-    margin-bottom: 0.6rem; line-height: 1.6;
-}
+.pop-title {font-weight: 800; font-size: 1rem; color: __MUTED__; margin-bottom: 0.6rem; line-height: 1.7;}
 .pop-size {font-weight: 800; color: __TEXT__; margin: 0.3rem 0 0.4rem 0;}
 
-/* ---------- الترويسة المدمجة ---------- */
+/* ---------- الترويسة ---------- */
 .hero-container {
-    background: radial-gradient(circle at 10% 0%, rgba(212, 175, 55, 0.18) 0%, rgba(212, 175, 55, 0) 45%), __ACCENT_BG__;
-    border: 1px solid rgba(212, 175, 55, 0.75);
+    position: relative;
+    overflow: hidden;
+    background-image: url("__PATTERN__"), radial-gradient(circle at 8% 0%, rgba(255, 233, 168, 0.30) 0%, rgba(255, 233, 168, 0) 42%), __ACCENT_BG__;
+    background-size: 64px 64px, auto, auto;
+    background-repeat: repeat, no-repeat, no-repeat;
+    border: 1.5px solid rgba(255, 233, 168, 0.85);
     border-radius: 16px;
-    padding: 1.15rem 1.6rem;
-    margin: 0.5rem 0 1rem 0;
+    padding: clamp(1.1rem, 2.4vw, 1.7rem) clamp(1.1rem, 3vw, 2rem);
+    margin: 0.6rem 0 1.1rem 0;
     box-shadow: __SHADOW__;
+    animation: riseIn 0.5s ease both;
 }
-.hero-flex {display: flex; align-items: center; gap: 1.3rem;}
-.hero-logo {flex: 0 0 auto; line-height: 0;}
+.hero-flex {display: flex; align-items: center; gap: clamp(0.9rem, 2.4vw, 1.5rem);}
+.hero-logo {
+    flex: 0 0 auto; line-height: 0; padding: 6px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 0 0 1px rgba(255, 233, 168, 0.6), 0 10px 26px -10px rgba(0, 0, 0, 0.5);
+}
 .hero-text {flex: 1 1 auto; min-width: 0;}
 .hero-badge {
     display: inline-flex; align-items: center; gap: 8px;
-    background: rgba(212, 175, 55, 0.16);
-    border: 1px solid rgba(247, 227, 150, 0.5);
-    color: __ACCENT_TEXT__;
-    padding: 3px 12px; border-radius: 999px;
-    font-size: 0.82rem; font-weight: 700;
-    margin-bottom: 0.35rem;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: #FFFFFF;
+    padding: 4px 14px; border-radius: 999px;
+    font-size: 0.88rem; font-weight: 700;
+    margin-bottom: 0.45rem;
 }
 .live-dot {
-    width: 8px; height: 8px; background-color: #34d399; border-radius: 50%;
-    display: inline-block; box-shadow: 0 0 8px #34d399;
+    width: 9px; height: 9px; background-color: #34d399; border-radius: 50%;
+    display: inline-block; animation: pulseDot 2s infinite;
 }
 .hero-title {
-    color: #ffffff; font-size: 2rem; font-weight: 900; line-height: 1.25; margin: 0; padding: 0;
+    color: #FFFFFF; font-size: clamp(1.7rem, 4.2vw, 2.5rem); font-weight: 900;
+    line-height: 1.2; margin: 0; padding: 0; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
-.hero-title span {color: __ACCENT_TEXT__; font-weight: 700; font-size: 1.15rem; margin: 0 8px;}
+.hero-title span {color: __ACCENT_TEXT__; font-weight: 800; font-size: 0.55em; margin: 0 8px; letter-spacing: 0.5px;}
 .hero-subtitle {
-    color: #E2E8F0; font-size: 0.95rem; margin: 0.3rem 0 0 0; line-height: 1.7; max-width: 780px;
+    color: #FFFFFF; font-size: clamp(0.95rem, 1.9vw, 1.08rem); margin: 0.45rem 0 0 0;
+    line-height: 1.75; max-width: 820px; font-weight: 500; opacity: 0.97;
 }
 
-/* ---------- التنقل بين الوضعين (بديل الراديو) ---------- */
+/* ---------- التنقل بين الوضعين ---------- */
 .st-key-nav {
     background: __CARD__;
     border: __BW__ solid __BORDER__;
@@ -797,33 +892,38 @@ html, body, .stApp, .stApp button, .stApp input, .stApp textarea, [data-baseweb]
     box-shadow: __SHADOW__;
     margin: 0 0 1.1rem 0;
 }
-.st-key-nav [data-testid="stHorizontalBlock"] {gap: 6px;}
+.st-key-nav [data-testid="stHorizontalBlock"] {gap: 6px; flex-wrap: nowrap !important;}
+.st-key-nav [data-testid="stColumn"], .st-key-nav [data-testid="column"] {min-width: 0 !important;}
 .st-key-nav .stButton > button {
     width: 100%; border: none !important; border-radius: 12px !important; box-shadow: none !important;
     min-height: __BTN_MIN_H__; font-weight: 800 !important;
 }
 .st-key-nav .stButton > button[kind="secondary"],
-.st-key-nav .stButton > button[data-testid="stBaseButton-secondary"] {
-    background: transparent !important; color: __TEXT__ !important;
-}
-.st-key-nav .stButton > button[kind="primary"],
-.st-key-nav .stButton > button[data-testid="stBaseButton-primary"] {
-    background: __PRIMARY__ !important; color: __ON_PRIMARY__ !important;
-}
+.st-key-nav .stButton > button[data-testid="stBaseButton-secondary"] {background: transparent !important;}
+.st-key-nav .stButton > button[kind="secondary"]:hover,
+.st-key-nav .stButton > button[data-testid="stBaseButton-secondary"]:hover {background: __MINT__ !important;}
 
 /* ---------- بطاقات الأقسام ---------- */
-.st-key-searchcard, .st-key-actions {
+.st-key-searchcard, .st-key-actions, .st-key-sharecard {
     background: __CARD__;
     border: __BW__ solid __BORDER__;
     border-radius: 16px;
-    padding: 1.1rem 1.25rem;
+    padding: 1.2rem 1.35rem;
     box-shadow: __SHADOW__;
     margin-bottom: 1.1rem;
 }
+.st-key-sharecard {background: linear-gradient(135deg, __MINT__ 0%, __CARD__ 70%); margin-top: 1.6rem;}
 .search-label {
-    color: __TEXT__; font-weight: 800; font-size: __LABEL_REM__rem;
-    margin-bottom: 0.6rem; display: block; line-height: 1.7;
+    color: __TEXT__; font-weight: 800; font-size: __HEAD_REM__rem;
+    margin-bottom: 0.7rem; display: block; line-height: 1.7;
 }
+.chips-label {color: __MUTED__; font-weight: 700; font-size: 0.95rem; margin: 0.9rem 0 0.4rem 0;}
+.st-key-chips .stButton > button {
+    min-height: 42px !important; border-radius: 999px !important; font-size: 0.95rem !important;
+    padding: 0.35rem 1rem !important; background: __MINT__ !important;
+    border: __BW__ solid __BORDER__ !important; box-shadow: none !important;
+}
+.st-key-chips .stButton > button:hover {border-color: __PRIMARY__ !important;}
 
 /* ---------- حقول الإدخال والقوائم ---------- */
 .stTextInput [data-baseweb="input"], .stTextInput [data-baseweb="base-input"] {
@@ -834,71 +934,84 @@ html, body, .stApp, .stApp button, .stApp input, .stApp textarea, [data-baseweb]
     min-height: __BTN_MIN_H__; padding: 0.7rem 1rem !important; font-size: __CARD_REM__rem !important;
     color: __TEXT__ !important; background: transparent !important; border: none !important;
 }
+.stTextInput input::placeholder {color: __MUTED__; opacity: 0.8;}
 .stTextInput [data-baseweb="input"]:focus-within {
-    border-color: __PRIMARY__ !important; box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.16);
+    border-color: __PRIMARY__ !important; box-shadow: 0 0 0 4px rgba(14, 142, 109, 0.20);
 }
 [data-baseweb="select"] > div {
     border-radius: 16px !important; border: __BW__ solid __BORDER__ !important;
     background: __INPUT_BG__ !important; min-height: __BTN_MIN_H__;
 }
-[data-baseweb="select"] div, [data-baseweb="select"] span {color: __TEXT__ !important;}
+[data-baseweb="select"] div, [data-baseweb="select"] span {color: __TEXT__ !important; font-weight: 600;}
 ul[role="listbox"], [data-baseweb="menu"] {background: __CARD__ !important;}
 ul[role="listbox"] li, [data-baseweb="menu"] li {color: __TEXT__ !important;}
 
-/* ---------- الأزرار ---------- */
+/* ---------- الأزرار (لون النص صريح على كل العناصر الداخلية) ---------- */
 .stButton > button, .stDownloadButton > button {
     min-height: __BTN_MIN_H__ !important;
     padding: __BTN_PAD__ !important;
     font-size: __BTN_REM__rem !important;
     border-radius: 16px !important;
     font-weight: 800 !important;
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
 }
 .stButton > button:hover, .stDownloadButton > button:hover {
-    transform: translateY(-1px); box-shadow: 0 8px 18px -10px rgba(15, 23, 42, 0.4);
+    transform: translateY(-1px); box-shadow: 0 10px 22px -12px rgba(15, 23, 42, 0.5);
 }
-.stButton > button p, .stDownloadButton > button p, [data-testid="stPopover"] button p {color: inherit !important;}
 .stButton > button[kind="primary"], .stButton > button[data-testid="stBaseButton-primary"] {
-    background: __PRIMARY__ !important; color: __ON_PRIMARY__ !important; border: 1.5px solid #D4AF37 !important;
+    background: __PRIMARY_BG__ !important; border: 1.5px solid #E7C766 !important;
 }
-.stButton > button[kind="secondary"], .stButton > button[data-testid="stBaseButton-secondary"],
-.stDownloadButton > button {
-    background-color: __CARD__ !important; color: __TEXT__ !important; border: __BW__ solid __BORDER__ !important;
+.stButton > button[kind="primary"]:hover, .stButton > button[data-testid="stBaseButton-primary"]:hover {filter: brightness(1.08);}
+.stButton > button[kind="primary"], .stButton > button[kind="primary"] *,
+.stButton > button[data-testid="stBaseButton-primary"], .stButton > button[data-testid="stBaseButton-primary"] * {
+    color: __ON_PRIMARY__ !important;
+}
+.stButton > button[kind="secondary"], .stButton > button[data-testid="stBaseButton-secondary"], .stDownloadButton > button {
+    background-color: __CARD__ !important; border: __BW__ solid __BORDER__ !important;
+}
+.stButton > button[kind="secondary"], .stButton > button[kind="secondary"] *,
+.stButton > button[data-testid="stBaseButton-secondary"], .stButton > button[data-testid="stBaseButton-secondary"] *,
+.stDownloadButton > button, .stDownloadButton > button * {
+    color: __TEXT__ !important;
 }
 
 /* ---------- لافتة الآية ---------- */
 .quran-banner {
+    position: relative;
     background: __QURAN_BG__;
     border: 1.5px solid #D4AF37;
+    outline: 1px solid rgba(212, 175, 55, 0.45); outline-offset: -8px;
     border-radius: 16px;
-    padding: 1.5rem 1.8rem;
+    padding: clamp(1.3rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem);
     margin: 0.2rem 0 1.1rem 0;
     text-align: center;
     box-shadow: __SHADOW__;
+    animation: riseIn 0.45s ease both;
 }
 .quran-verse-text {
     font-family: 'Amiri', serif !important; font-size: __VERSE_REM__rem; font-weight: 700;
-    color: __QURAN_TEXT__; line-height: __LINE_H__; margin: 0; text-align: center; direction: rtl;
+    color: __QURAN_TEXT__ !important; line-height: __LINE_H__; margin: 0; text-align: center; direction: rtl;
 }
 .quran-meta {
-    display: inline-block; margin-top: 0.7rem; background: #064e3b; color: #F7E396;
-    padding: 4px 16px; border-radius: 999px; font-size: 0.92rem; font-weight: 700;
+    display: inline-block; margin-top: 0.8rem; background: __PRIMARY_BG__; color: __ON_PRIMARY__ !important;
+    padding: 5px 18px; border-radius: 999px; font-size: 0.98rem; font-weight: 800;
 }
 
 /* ---------- بطاقات التفسير ---------- */
 .tafsir-card {
     background-color: __CARD__;
     border: __BW__ solid __BORDER__;
-    border-inline-start: 6px solid #064e3b;
+    border-inline-start: 6px solid __PRIMARY__;
     border-radius: 16px;
-    padding: 1.5rem 1.8rem;
+    padding: clamp(1.1rem, 2.6vw, 1.7rem) clamp(1.1rem, 2.8vw, 2rem);
     line-height: __LINE_H__;
     font-size: __CARD_REM__rem;
     color: __TEXT__;
     margin-top: 0.6rem;
     box-shadow: __SHADOW__;
+    animation: riseIn 0.4s ease both;
 }
-.tafsir-card table {border-collapse: collapse; width: 100%;}
+.tafsir-card table {border-collapse: collapse; width: 100%; display: block; overflow-x: auto;}
 .tafsir-card th, .tafsir-card td {border: 1px solid __BORDER__; padding: 6px 10px;}
 
 /* ---------- التبويبات ---------- */
@@ -907,27 +1020,25 @@ ul[role="listbox"] li, [data-baseweb="menu"] li {color: __TEXT__ !important;}
     padding: 6px; border-radius: 16px; flex-wrap: wrap; box-shadow: __SHADOW__;
 }
 .stTabs [data-baseweb="tab"] {
-    border-radius: 12px; padding: 8px 16px; font-weight: 800; font-size: __BTN_REM__rem; color: __TEXT__;
+    border-radius: 12px; padding: 9px 18px; font-weight: 800; font-size: __BTN_REM__rem; color: __TEXT__;
 }
-.stTabs [aria-selected="true"] {background: __PRIMARY__ !important; color: __ON_PRIMARY__ !important;}
-.stTabs [aria-selected="true"] p {color: __ON_PRIMARY__ !important;}
+.stTabs [data-baseweb="tab"]:hover {background: __MINT__;}
+.stTabs [aria-selected="true"], .stTabs [aria-selected="true"] p {
+    background: __PRIMARY_BG__ !important; color: __ON_PRIMARY__ !important;
+}
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {display: none;}
 
 /* ---------- الشات ---------- */
 .chat-welcome-box {
     background: __CARD__;
     border: __BW__ solid __BORDER__;
-    border-inline-start: 6px solid #C59B27;
+    border-inline-start: 6px solid #D4AF37;
     border-radius: 16px;
     padding: 1.2rem 1.5rem;
     box-shadow: __SHADOW__;
 }
-.chat-welcome-box .cw-title {
-    color: __TEXT__; font-weight: 800; font-size: __HEAD_REM__rem; margin: 0 0 0.35rem 0;
-}
-.chat-welcome-box .cw-desc {
-    color: __MUTED__; margin: 0; font-size: __LABEL_REM__rem; line-height: __LINE_H__;
-}
+.chat-welcome-box .cw-title {color: __TEXT__; font-weight: 800; font-size: __HEAD_REM__rem; margin: 0 0 0.35rem 0;}
+.chat-welcome-box .cw-desc {color: __MUTED__; margin: 0; font-size: __LABEL_REM__rem; line-height: __LINE_H__;}
 [data-testid="stChatMessage"] {
     background-color: __CARD__;
     border: __BW__ solid __BORDER__;
@@ -939,28 +1050,33 @@ ul[role="listbox"] li, [data-baseweb="menu"] li {color: __TEXT__ !important;}
     color: __TEXT__;
     box-shadow: __SHADOW__;
 }
-[data-testid="stBottom"], [data-testid="stBottom"] > div {background: __APP_SOLID__ !important;}
+[data-testid="stBottom"], [data-testid="stBottom"] > div {
+    background: __APP_SOLID__ !important; padding-bottom: env(safe-area-inset-bottom);
+}
 [data-testid="stChatInput"] {
     border-radius: 16px; border: __BW__ solid __BORDER__; background: __INPUT_BG__; box-shadow: __SHADOW__;
 }
-[data-testid="stChatInput"] textarea {color: __TEXT__ !important; direction: __DIR__;}
+[data-testid="stChatInput"] textarea {color: __TEXT__ !important; direction: __DIR__; font-size: __CARD_REM__rem;}
 
 /* ---------- بطاقات الميزات ---------- */
 .feature-box {
     background: __CARD__;
     border: __BW__ solid __BORDER__;
-    border-top: 4px solid #C59B27;
+    border-top: 4px solid #D4AF37;
     border-radius: 16px;
-    padding: 1.3rem 1.4rem;
-    min-height: 170px;
+    padding: 1.4rem 1.5rem;
+    min-height: 185px;
     box-shadow: __SHADOW__;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    animation: riseIn 0.5s ease both;
 }
-.feature-box .fb-title {
-    color: __TEXT__; font-weight: 800; margin: 0 0 0.5rem 0; font-size: __HEAD_REM__rem;
-}
-.feature-box .fb-desc {
-    color: __MUTED__; font-size: __LABEL_REM__rem; margin: 0; line-height: __LINE_H__;
-}
+.feature-box:hover {transform: translateY(-3px);}
+.feature-box .fb-title {color: __TEXT__; font-weight: 800; margin: 0 0 0.55rem 0; font-size: __HEAD_REM__rem; line-height: 1.5;}
+.feature-box .fb-desc {color: __MUTED__; font-size: __LABEL_REM__rem; margin: 0; line-height: __LINE_H__;}
+
+/* ---------- بطاقة المشاركة ---------- */
+.share-title {color: __TEXT__; font-weight: 900; font-size: calc(__HEAD_REM__rem * 1.1); margin: 0 0 0.3rem 0; line-height: 1.5;}
+.share-desc {color: __MUTED__; font-size: __LABEL_REM__rem; margin: 0 0 0.6rem 0; line-height: 1.8; font-weight: 500;}
 
 /* ---------- الشريط الجانبي ---------- */
 section[data-testid="stSidebar"] {
@@ -970,56 +1086,63 @@ section[data-testid="stSidebar"] {
     text-align: __ALIGN__;
 }
 .sidebar-brand {
-    background: __ACCENT_BG__;
-    border: 1px solid rgba(212, 175, 55, 0.75);
+    background-image: url("__PATTERN__"), __ACCENT_BG__;
+    background-size: 64px 64px, auto;
+    border: 1.5px solid rgba(255, 233, 168, 0.85);
     border-radius: 16px;
-    padding: 1rem 0.9rem;
+    padding: 1.1rem 0.9rem;
     text-align: center;
     margin-bottom: 0.8rem;
 }
-.sidebar-brand-title {
-    color: __ACCENT_TEXT__; margin: 0.4rem 0 0.1rem 0; font-weight: 900; font-size: 1.35rem; text-align: center;
-}
-.sidebar-brand-sub {color: #E2E8F0; margin: 0; font-size: 0.85rem; text-align: center;}
-.side-h {
-    color: __TEXT__; font-weight: 800; font-size: 1rem; margin: 0.9rem 0 0.5rem 0;
-}
+.sidebar-brand-title {color: __ACCENT_TEXT__; margin: 0.4rem 0 0.1rem 0; font-weight: 900; font-size: 1.5rem; text-align: center;}
+.sidebar-brand-sub {color: #FFFFFF; margin: 0; font-size: 0.92rem; text-align: center; font-weight: 600;}
+.side-h {color: __TEXT__; font-weight: 800; font-size: 1.02rem; margin: 0.9rem 0 0.5rem 0;}
 .side-h.sep {border-top: 1px solid __BORDER__; padding-top: 1rem; margin-top: 1.1rem;}
 .side-ok {
-    background: #e8f5ee; border: 1px solid #b7dec9; border-radius: 16px; padding: 10px 12px;
-    color: #064e3b !important; font-size: 0.9rem; font-weight: 700;
+    background: #DDF3E9; border: 1px solid #A9DCC2; border-radius: 16px; padding: 10px 12px;
+    color: #064E3B !important; font-size: 0.95rem; font-weight: 800;
 }
 section[data-testid="stSidebar"] .stButton > button {
-    justify-content: flex-start; text-align: start; min-height: 44px !important;
+    justify-content: flex-start; text-align: start; min-height: 46px !important;
     padding: 0.5rem 0.9rem !important; margin-bottom: 2px;
 }
 
 /* ---------- التذييل ---------- */
 .custom-footer {
-    margin-top: 2.5rem; padding: 1.1rem 1.4rem; background: __ACCENT_BG__;
-    border: 1px solid rgba(212, 175, 55, 0.75); border-radius: 16px; text-align: center;
+    margin-top: 2.2rem; padding: 1.2rem 1.4rem;
+    background-image: url("__PATTERN__"), __ACCENT_BG__; background-size: 64px 64px, auto;
+    border: 1.5px solid rgba(255, 233, 168, 0.85); border-radius: 16px; text-align: center;
 }
-.custom-footer-label {
-    color: #E2E8F0; font-size: 0.95rem; font-weight: 700; margin: 0 0 0.2rem 0; text-align: center;
-}
+.custom-footer-label {color: #FFFFFF; font-size: 1rem; font-weight: 700; margin: 0 0 0.2rem 0; text-align: center;}
 .custom-footer-author {
-    color: __ACCENT_TEXT__; font-size: 1.15rem; font-weight: 800; letter-spacing: 0.6px; margin: 0;
+    color: __ACCENT_TEXT__; font-size: 1.2rem; font-weight: 900; letter-spacing: 0.6px; margin: 0;
     direction: ltr; display: inline-block;
 }
 
-/* ---------- الجوال ---------- */
+/* ---------- جهاز لوحي (آيباد) ---------- */
+@media (min-width: 769px) and (max-width: 1100px) {
+    .block-container {max-width: 100%;}
+    .feature-box {min-height: 210px;}
+}
+
+/* ---------- جوال ---------- */
 @media (max-width: 768px) {
-    .block-container {padding-left: 0.9rem; padding-right: 0.9rem;}
-    .hero-container {padding: 1rem 1.1rem;}
-    .hero-flex {gap: 0.9rem;}
-    .hero-logo svg {width: 46px; height: 46px;}
-    .hero-title {font-size: 1.55rem;}
-    .hero-subtitle {font-size: 0.88rem;}
-    .quran-banner {padding: 1.1rem 1rem;}
+    .block-container {padding-top: 0.8rem; padding-bottom: 7.5rem;}
+    .hero-logo svg {width: 52px; height: 52px;}
+    .hero-flex {align-items: flex-start;}
+    .hero-subtitle {line-height: 1.7;}
     .quran-verse-text {font-size: __VERSE_MOBILE_REM__rem;}
-    .tafsir-card {padding: 1.1rem 1.1rem;}
     .topbar-sub {display: none;}
+    .st-key-topbar [data-testid="stHorizontalBlock"] {flex-wrap: wrap !important; gap: 0.5rem;}
+    .st-key-topbar [data-testid="stColumn"]:first-child, .st-key-topbar [data-testid="column"]:first-child {
+        flex: 1 1 100% !important; min-width: 100% !important;
+    }
+    .st-key-topbar [data-testid="stColumn"]:not(:first-child), .st-key-topbar [data-testid="column"]:not(:first-child) {
+        flex: 1 1 calc(50% - 0.5rem) !important; min-width: calc(50% - 0.5rem) !important;
+    }
+    .stTabs [data-baseweb="tab"] {padding: 8px 12px; font-size: 0.95rem;}
     .feature-box {min-height: 0;}
+    .st-key-searchcard, .st-key-actions, .st-key-sharecard {padding: 1rem 1rem;}
 }
 """
 
@@ -1030,6 +1153,7 @@ _css_tokens = {
     "APP_SOLID": app_solid,
     "CARD": card_bg,
     "INPUT_BG": input_bg,
+    "MINT": mint,
     "SIDEBAR_BG": sidebar_bg,
     "TEXT": text_main,
     "MUTED": text_muted,
@@ -1038,10 +1162,12 @@ _css_tokens = {
     "ACCENT_BG": accent_bg,
     "ACCENT_TEXT": accent_text,
     "PRIMARY": primary,
+    "PRIMARY_BG": primary_bg,
     "ON_PRIMARY": on_primary,
     "QURAN_BG": quran_bg,
     "QURAN_TEXT": quran_text,
     "SHADOW": shadow,
+    "PATTERN": pattern_uri,
     "BTN_PAD": btn_pad,
     "BTN_MIN_H": btn_min_h,
     "BTN_REM": btn_font_rem,
@@ -1066,6 +1192,16 @@ def get_api_key() -> str:
     except Exception:
         pass
     return os.getenv("GEMINI_API_KEY", "")
+
+
+def get_app_url() -> str:
+    """رابط الموقع للمشاركة. يُقرأ من APP_URL (secrets أو البيئة)، وإلا يُكتشف تلقائياً من المتصفح."""
+    try:
+        if "APP_URL" in st.secrets:
+            return str(st.secrets["APP_URL"]).strip()
+    except Exception:
+        pass
+    return os.getenv("APP_URL", "").strip()
 
 
 def run_async(coro):
@@ -1170,10 +1306,10 @@ def render_audio_player(text_to_read: str, tts_lang: str, play_label: str, stop_
     lang_json = json.dumps(tts_lang)
     html_code = f"""
     <div style="direction:{dir_str}; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-family:sans-serif;">
-      <button onclick="speakText()" style="background:#064e3b; color:#fff; border:2px solid #D4AF37; border-radius:14px; padding:10px 18px; font-size:16px; font-weight:bold; cursor:pointer;">
+      <button onclick="speakText()" style="background:#0C7F61; color:#fff; border:2px solid #E7C766; border-radius:14px; padding:10px 18px; font-size:16px; font-weight:bold; cursor:pointer;">
         {play_label}
       </button>
-      <button onclick="stopText()" style="background:#991b1b; color:#fff; border:none; border-radius:14px; padding:10px 18px; font-size:16px; font-weight:bold; cursor:pointer;">
+      <button onclick="stopText()" style="background:#B42318; color:#fff; border:none; border-radius:14px; padding:10px 18px; font-size:16px; font-weight:bold; cursor:pointer;">
         {stop_label}
       </button>
     </div>
@@ -1194,64 +1330,218 @@ def render_audio_player(text_to_read: str, tts_lang: str, play_label: str, stop_
     components.html(html_code, height=56)
 
 
-# ================= الشريط العلوي النحيف: عنوان مصغّر + قائمة الإعدادات المنبثقة =================
-top_brand_col, top_settings_col = st.columns([3, 2])
+# ================= مكوّن مشاركة الموقع =================
+SHARE_TEMPLATE = """
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+* {box-sizing: border-box;}
+html, body {margin: 0; padding: 0; background: transparent; font-family: 'Tajawal', system-ui, sans-serif; direction: __S_DIR__; color: __S_TEXT__;}
+.wrap {display: flex; gap: 18px; align-items: center; flex-wrap: wrap; padding: 2px;}
+.main {flex: 1 1 300px; min-width: 0;}
+.urlrow {display: flex; gap: 8px; margin-bottom: 12px;}
+.urlrow input {
+    flex: 1; min-width: 0; height: 46px; border-radius: 14px; border: 1.5px solid __S_BORDER__;
+    background: __S_INPUT__; color: __S_TEXT__; padding: 0 12px; font-size: 14px; direction: ltr; text-align: left;
+}
+.btn {
+    height: 46px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 800; font-size: 15px; padding: 0 16px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: #fff;
+    white-space: nowrap; font-family: inherit; transition: transform .12s ease, filter .12s ease;
+}
+.btn:hover {transform: translateY(-1px); filter: brightness(1.08);}
+.btn:focus-visible {outline: 3px solid #F5C451; outline-offset: 2px;}
+.copy {background: __S_PRIMARY__; color: __S_ONPRIMARY__;}
+.chips {display: flex; flex-wrap: wrap; gap: 8px;}
+.chips .btn {height: 44px; padding: 0 16px;}
+.wa {background: #0E8A45;} .tg {background: #1778B0;} .x {background: #111827;}
+.fb {background: #1565D8;} .mail {background: #475569;} .native {background: __S_PRIMARY__; color: __S_ONPRIMARY__; display: none;}
+.qr {flex: 0 0 auto; text-align: center; margin: 0 auto;}
+.qrbox {background: #fff; padding: 8px; border-radius: 14px; border: 1.5px solid __S_BORDER__; display: inline-block; line-height: 0; min-width: 60px; min-height: 60px;}
+.qrcap {font-size: 13px; margin-top: 6px; color: __S_MUTED__; font-weight: 700;}
+</style>
+<div class="wrap">
+  <div class="main">
+    <div class="urlrow">
+      <input id="u" type="text" readonly aria-label="URL">
+      <button id="copy" class="btn copy" type="button"></button>
+    </div>
+    <div class="chips">
+      <button id="native" class="btn native" type="button"></button>
+      <a id="wa" class="btn wa" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a id="tg" class="btn tg" target="_blank" rel="noopener noreferrer">Telegram</a>
+      <a id="x" class="btn x" target="_blank" rel="noopener noreferrer">X</a>
+      <a id="fb" class="btn fb" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a id="mail" class="btn mail" rel="noopener noreferrer"></a>
+    </div>
+  </div>
+  <div class="qr" id="qrwrap">
+    <div class="qrbox"><div id="qr"></div></div>
+    <div class="qrcap" id="qrcap"></div>
+  </div>
+</div>
+<script>
+(function () {
+  var OVERRIDE = __S_URL__;
+  var MSG = __S_MSG__;
+  var TITLE = __S_TITLE__;
+  var L = __S_LABELS__;
+  var url = OVERRIDE;
+  if (!url) { try { var p = window.parent.location; url = p.origin + p.pathname; } catch (e) {} }
+  if (!url) { try { url = (document.referrer || "").split("#")[0]; } catch (e) {} }
+  var input = document.getElementById("u");
+  input.value = url;
+  var enc = encodeURIComponent;
+  var full = MSG + " " + url;
+  function setHref(id, href) { document.getElementById(id).setAttribute("href", href); }
+  setHref("wa", "https://wa.me/?text=" + enc(full));
+  setHref("tg", "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(MSG));
+  setHref("x", "https://twitter.com/intent/tweet?text=" + enc(MSG) + "&url=" + enc(url));
+  setHref("fb", "https://www.facebook.com/sharer/sharer.php?u=" + enc(url));
+  setHref("mail", "mailto:?subject=" + enc(TITLE) + "&body=" + enc(full));
+  document.getElementById("mail").textContent = "✉️ " + L.mail;
+  document.getElementById("qrcap").textContent = L.qr;
 
-with top_brand_col:
-    st.markdown(
-        '<div class="topbar-brand">'
-        f'<span class="topbar-title">{T["brand_title"]}</span>'
-        f'<span class="topbar-sub">{T["brand_sub"]}</span>'
-        "</div>",
-        unsafe_allow_html=True,
-    )
+  var copyBtn = document.getElementById("copy");
+  copyBtn.textContent = L.copy;
+  function done() { copyBtn.textContent = L.copied; setTimeout(function () { copyBtn.textContent = L.copy; }, 2200); }
+  function fallbackCopy() {
+    input.removeAttribute("readonly"); input.select(); input.setSelectionRange(0, 99999);
+    try { if (document.execCommand("copy")) { done(); } } catch (e) {}
+    input.setAttribute("readonly", "readonly");
+  }
+  copyBtn.addEventListener("click", function () {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(done).catch(fallbackCopy);
+    } else { fallbackCopy(); }
+  });
 
-with top_settings_col:
-    with st.popover(T["settings_btn"]):
-        st.markdown(f'<div class="pop-title">{T["a11y_bar_title"]}</div>', unsafe_allow_html=True)
+  var nativeBtn = document.getElementById("native");
+  if (navigator.share) {
+    nativeBtn.style.display = "inline-flex";
+    nativeBtn.textContent = L.native;
+    nativeBtn.addEventListener("click", function () {
+      navigator.share({ title: TITLE, text: MSG, url: url }).catch(function () {});
+    });
+  }
 
-        lang_codes = list(LANGUAGES.keys())
-        st.session_state["w_lang"] = st.session_state.ui_lang
-        st.selectbox(
-            T["lang_label"],
-            options=lang_codes,
-            key="w_lang",
-            format_func=lambda code: LANGUAGES[code]["name"],
-            on_change=on_lang_change,
-        )
+  function fit() {
+    try { window.frameElement.style.height = (document.documentElement.scrollHeight + 4) + "px"; } catch (e) {}
+  }
+  var s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+  s.onload = function () {
+    try {
+      new QRCode(document.getElementById("qr"), { text: url || "https://", width: 124, height: 124, colorDark: "#0A6B52", colorLight: "#ffffff" });
+    } catch (e) { document.getElementById("qrwrap").style.display = "none"; }
+    fit();
+  };
+  s.onerror = function () { document.getElementById("qrwrap").style.display = "none"; fit(); };
+  document.head.appendChild(s);
+  window.addEventListener("load", fit);
+  setTimeout(fit, 400);
+  try { new ResizeObserver(fit).observe(document.body); } catch (e) {}
+})();
+</script>
+"""
 
-        v_keys = list(T["vision_modes"].keys())
-        st.session_state["w_vision"] = st.session_state.vision_mode
-        st.selectbox(
-            T["vision_label"],
-            options=v_keys,
-            key="w_vision",
-            format_func=lambda k: T["vision_modes"][k],
-            on_change=on_vision_change,
-        )
 
-        sp_keys = list(T["spacing_options"].keys())
-        closest_sp = min(sp_keys, key=lambda k: abs(float(k) - float(st.session_state.line_spacing)))
-        st.session_state["w_spacing"] = closest_sp
-        st.selectbox(
-            T["spacing_label"],
-            options=sp_keys,
-            key="w_spacing",
-            format_func=lambda k: T["spacing_options"][k],
-            on_change=on_spacing_change,
-        )
+def _js(value) -> str:
+    return json.dumps(value, ensure_ascii=False).replace("</", "<\\/")
 
+
+def render_share(height: int):
+    """يعرض خانة المشاركة: رابط قابل للنسخ + واتساب/تيليجرام/X/فيسبوك/بريد + مشاركة الجهاز + رمز QR."""
+    labels = {
+        "copy": T["share_copy"],
+        "copied": T["share_copied"],
+        "native": T["share_native"],
+        "mail": T["share_mail"],
+        "qr": T["share_qr"],
+    }
+    tokens = {
+        "S_DIR": dir_attr,
+        "S_TEXT": text_main,
+        "S_MUTED": text_muted,
+        "S_BORDER": border_col,
+        "S_INPUT": input_bg,
+        "S_PRIMARY": primary,
+        "S_ONPRIMARY": on_primary,
+        "S_URL": _js(get_app_url()),
+        "S_MSG": _js(T["share_text"]),
+        "S_TITLE": _js(T["share_title"]),
+        "S_LABELS": _js(labels),
+    }
+    share_html = SHARE_TEMPLATE
+    for name, value in tokens.items():
+        share_html = share_html.replace(f"__{name}__", str(value))
+    components.html(share_html, height=height)
+
+
+# ================= الشريط العلوي: عنوان مصغّر + مشاركة + الإعدادات =================
+with st.container(key="topbar"):
+    top_brand_col, top_share_col, top_settings_col = st.columns([3.2, 1.5, 1.9])
+
+    with top_brand_col:
         st.markdown(
-            f'<div class="pop-size">{T["font_label"]} · {int(round(scale * 100))}%</div>',
+            '<div class="topbar-brand">'
+            f'<span class="topbar-title">{T["brand_title"]}</span>'
+            f'<span class="topbar-sub">{T["brand_sub"]}</span>'
+            "</div>",
             unsafe_allow_html=True,
         )
-        z_out, z_reset, z_in = st.columns(3)
-        with z_out:
-            st.button("🔍−", key="zoom_out_btn", help=T["zoom_out"], on_click=zoom_out, use_container_width=True)
-        with z_reset:
-            st.button(T["zoom_reset"], key="zoom_reset_btn", on_click=zoom_reset, use_container_width=True)
-        with z_in:
-            st.button("🔍+", key="zoom_in_btn", help=T["zoom_in"], on_click=zoom_in, use_container_width=True)
+
+    with top_share_col:
+        with st.popover(T["share_btn"]):
+            st.markdown(f'<div class="share-title">{T["share_title"]}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="share-desc">{T["share_desc"]}</div>', unsafe_allow_html=True)
+            render_share(height=330)
+
+    with top_settings_col:
+        with st.popover(T["settings_btn"]):
+            st.markdown(f'<div class="pop-title">{T["a11y_bar_title"]}</div>', unsafe_allow_html=True)
+
+            lang_codes = list(LANGUAGES.keys())
+            st.session_state["w_lang"] = st.session_state.ui_lang
+            st.selectbox(
+                T["lang_label"],
+                options=lang_codes,
+                key="w_lang",
+                format_func=lambda code: LANGUAGES[code]["name"],
+                on_change=on_lang_change,
+            )
+
+            v_keys = list(T["vision_modes"].keys())
+            st.session_state["w_vision"] = st.session_state.vision_mode
+            st.selectbox(
+                T["vision_label"],
+                options=v_keys,
+                key="w_vision",
+                format_func=lambda k: T["vision_modes"][k],
+                on_change=on_vision_change,
+            )
+
+            sp_keys = list(T["spacing_options"].keys())
+            closest_sp = min(sp_keys, key=lambda k: abs(float(k) - float(st.session_state.line_spacing)))
+            st.session_state["w_spacing"] = closest_sp
+            st.selectbox(
+                T["spacing_label"],
+                options=sp_keys,
+                key="w_spacing",
+                format_func=lambda k: T["spacing_options"][k],
+                on_change=on_spacing_change,
+            )
+
+            st.markdown(
+                f'<div class="pop-size">{T["font_label"]} · {int(round(scale * 100))}%</div>',
+                unsafe_allow_html=True,
+            )
+            z_out, z_reset, z_in = st.columns(3)
+            with z_out:
+                st.button("🔍−", key="zoom_out_btn", help=T["zoom_out"], on_click=zoom_out, use_container_width=True)
+            with z_reset:
+                st.button(T["zoom_reset"], key="zoom_reset_btn", on_click=zoom_reset, use_container_width=True)
+            with z_in:
+                st.button("🔍+", key="zoom_in_btn", help=T["zoom_in"], on_click=zoom_in, use_container_width=True)
 
 # ================= الشريط الجانبي =================
 with st.sidebar:
@@ -1343,7 +1633,7 @@ if st.session_state.app_mode == "cards":
     with st.container(key="searchcard"):
         st.markdown(f'<span class="search-label">{T["search_label"]}</span>', unsafe_allow_html=True)
 
-        col_input, col_btn = st.columns([4.8, 1.3])
+        col_input, col_btn = st.columns([4.8, 1.5])
         with col_input:
             user_query = st.text_input(
                 "Query",
@@ -1352,6 +1642,24 @@ if st.session_state.app_mode == "cards":
             )
         with col_btn:
             search_btn = st.button(T["search_btn"], type="primary", use_container_width=True)
+
+        if not st.session_state.last_result:
+            st.markdown(f'<div class="chips-label">{T["sidebar_examples"]}</div>', unsafe_allow_html=True)
+            with st.container(key="chips"):
+                for row_start in range(0, len(T["examples"]), 2):
+                    chip_cols = st.columns(2)
+                    for offset, chip_col in enumerate(chip_cols):
+                        idx = row_start + offset
+                        if idx < len(T["examples"]):
+                            chip_label, chip_prompt = T["examples"][idx]
+                            with chip_col:
+                                st.button(
+                                    chip_label,
+                                    key=f"chip_btn_{idx}",
+                                    use_container_width=True,
+                                    on_click=trigger_example,
+                                    args=(chip_prompt,),
+                                )
 
     active_query = ""
     if search_btn and user_query.strip():
@@ -1530,6 +1838,12 @@ else:
                         st.session_state.chat_history.append({"role": "assistant", "content": ai_reply})
                     except Exception as e:
                         st.error(f"Error: {e}")
+
+# ================= بطاقة مشاركة الموقع =================
+with st.container(key="sharecard"):
+    st.markdown(f'<div class="share-title">{T["share_title"]}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="share-desc">{T["share_desc"]}</div>', unsafe_allow_html=True)
+    render_share(height=210)
 
 # ================= التذييل الأكاديمي المطلوب =================
 footer_html = (
