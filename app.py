@@ -679,7 +679,7 @@ EXAMPLE_REFS = [
     (65, 3, 3, ""),
     (103, 1, 3, " Compare the views of the major mufassirs."),
 ]
-MAX_VERSE_SPAN = 20
+MAX_VERSE_SPAN = 10
 _DIGIT_MAP = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
 
@@ -1107,6 +1107,23 @@ html, body, .stApp, .stApp button, .stApp input, .stApp textarea, [data-baseweb]
     background: __INPUT_BG__ !important; min-height: __BTN_MIN_H__;
 }
 [data-baseweb="select"] div, [data-baseweb="select"] span {color: __TEXT__ !important; font-weight: 600;}
+/* إجبار ألوان الحقول مهما كان وضع الجهاز (الوضع الداكن في الجوال كان يسوّد الصناديق) */
+html {color-scheme: __COLOR_SCHEME__;}
+.stApp [data-baseweb="select"] > div, .stApp [data-baseweb="select"] > div > div,
+.stApp [data-baseweb="base-input"], .stApp [data-baseweb="input"], .stApp [data-baseweb="textarea"] {
+    background-color: __INPUT_BG__ !important; color: __TEXT__ !important;
+}
+.stApp input, .stApp textarea {
+    background-color: transparent !important; color: __TEXT__ !important;
+    -webkit-text-fill-color: __TEXT__ !important; caret-color: __TEXT__;
+}
+.stApp input::placeholder, .stApp textarea::placeholder {color: __MUTED__ !important; -webkit-text-fill-color: __MUTED__ !important; opacity: 0.85;}
+[data-baseweb="select"] svg {fill: __TEXT__ !important;}
+[data-baseweb="popover"] > div, [data-baseweb="popover"] [data-baseweb="menu"] {background-color: __CARD__ !important;}
+[data-baseweb="popover"] li, [data-baseweb="popover"] [role="option"] {background-color: transparent !important; color: __TEXT__ !important;}
+[data-baseweb="popover"] li:hover, [data-baseweb="popover"] [role="option"]:hover {background-color: __MINT__ !important;}
+[data-testid="stChatInput"], [data-testid="stChatInput"] > div, [data-testid="stChatInput"] [data-baseweb="textarea"],
+[data-testid="stChatInput"] [data-baseweb="base-input"] {background-color: __INPUT_BG__ !important; color: __TEXT__ !important;}
 ul[role="listbox"], [data-baseweb="menu"] {background: __CARD__ !important;}
 ul[role="listbox"] li, [data-baseweb="menu"] li {color: __TEXT__ !important;}
 
@@ -1371,6 +1388,7 @@ _css_tokens = {
     "APP_SOLID": app_solid,
     "CARD": card_bg,
     "INPUT_BG": input_bg,
+    "COLOR_SCHEME": "dark" if v_mode == "dark_comfort" else "light",
     "MINT": mint,
     "SIDEBAR_BG": sidebar_bg,
     "TEXT": text_main,
@@ -1514,12 +1532,26 @@ def run_with_models(make_coro):
     raise last
 
 
+def _thinking_config():
+    """تفكير أخفّ لتسريع الرد (مستوى low)، ويُفعَّل فقط إن كانت نسخة المكتبة تدعمه حتى لا تفشل النسخ الأقدم."""
+    try:
+        if "thinking_level" in getattr(types.ThinkingConfig, "model_fields", {}):
+            return {"thinking_level": "low"}
+    except Exception:
+        pass
+    return None
+
+
 def _gen_config(model: str, system_instruction: str, session, temperature: float) -> dict:
     # قاموس بدل كائن GenerateContentConfig: الكائن يُنسخ (pickle) وجلسة MCP الحيّة تحمل Future غير قابل للنسخ.
     # عائلة Gemini 3 يُنصح فيها بدرجة الحرارة الافتراضية، فلا نضبطها إلا مع الإصدارات 2.x.
     cfg = {"system_instruction": system_instruction, "tools": [session]}
     if model.startswith("gemini-2"):
         cfg["temperature"] = temperature
+    else:
+        level = _thinking_config()
+        if level:
+            cfg["thinking_config"] = level
     return cfg
 
 
@@ -1575,7 +1607,9 @@ def fetch_structured_tafsir(api_key: str, query: str, tafsir_book: str, target_l
         "===SPLIT===\n"
         f"Part 4: Key Quranic words (in Arabic) followed by their clear meanings in ({target_lang}) as bullet points.\n"
         "===SPLIT===\n"
-        f"Part 5: Reasons for revelation (Asbab Al-Nuzul, if documented) and practical spiritual lessons written in ({target_lang})."
+        f"Part 5: Reasons for revelation (Asbab Al-Nuzul, if documented) and practical spiritual lessons written in ({target_lang}).\n"
+        "SPEED RULE: Make ALL the tool calls you need in ONE parallel batch (for example fetch_ayah, fetch_tafsir for the preferred source, and fetch_nuzool_reason together), "
+        "never in sequential rounds, and do not call tools that are not needed. Write the final answer right after the results arrive."
     )
     user_prompt = (
         f"Search authentic Tafsir sources for: ({query}).\n"
@@ -2091,9 +2125,15 @@ if st.session_state.app_mode == "cards":
         else:
             with st.spinner(T["spinner_tafsir"]):
                 try:
-                    raw_output = fetch_structured_tafsir(
-                        api_key, active_query, tafsir_choice, T["ai_lang_name"]
-                    )
+                    _cache = st.session_state.setdefault("tafsir_cache", {})
+                    _ck = (active_query, tafsir_choice, T["ai_lang_name"])
+                    if _ck in _cache:
+                        raw_output = _cache[_ck]
+                    else:
+                        raw_output = fetch_structured_tafsir(
+                            api_key, active_query, tafsir_choice, T["ai_lang_name"]
+                        )
+                        _cache[_ck] = raw_output
                     st.session_state.last_query = active_query
                     st.session_state.last_result = raw_output
                 except Exception as e:
