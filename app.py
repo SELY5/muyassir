@@ -1122,6 +1122,14 @@ html {color-scheme: __COLOR_SCHEME__;}
 [data-baseweb="select"], [data-baseweb="select"] *:not(svg):not(path), [data-baseweb="input"] *, [data-baseweb="base-input"] * {
     background-color: __INPUT_BG__ !important; color: __TEXT__ !important; -webkit-text-fill-color: __TEXT__ !important;
 }
+html body .stApp [data-baseweb="select"], html body .stApp [data-baseweb="select"] *:not(svg):not(path),
+html body .stApp [data-baseweb="input"], html body .stApp [data-baseweb="input"] *,
+html body .stApp [data-baseweb="base-input"], html body .stApp [data-baseweb="base-input"] *,
+html body .stApp [data-baseweb="textarea"], html body .stApp [data-baseweb="textarea"] * {
+    background-color: __INPUT_BG__ !important; background-image: none !important; filter: none !important;
+    color: __TEXT__ !important; -webkit-text-fill-color: __TEXT__ !important;
+}
+html body .stApp input::placeholder, html body .stApp textarea::placeholder {color: __MUTED__ !important; -webkit-text-fill-color: __MUTED__ !important; opacity: 0.9;}
 section[data-testid="stSidebar"] [data-baseweb="select"] > div {border: __BW__ solid __BORDER__ !important; border-radius: 16px !important;}
 [data-baseweb="select"] svg {fill: __TEXT__ !important;}
 [data-baseweb="popover"] > div, [data-baseweb="popover"] [data-baseweb="menu"] {background-color: __CARD__ !important;}
