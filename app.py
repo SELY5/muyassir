@@ -1,5 +1,7 @@
 import asyncio
 import concurrent.futures
+import hashlib
+import io
 import json
 import os
 import re
@@ -44,11 +46,14 @@ LANGUAGES = {
         "brand_sub": "منصة التفسير والنطق التفاعلي",
         "hero_badge": "متصل مباشرة بخادم Tafsir MCP الموثق",
         "hero_sub": "منصة ذكية ميسّرة لاستكشاف تفسير القرآن الكريم الموثق ومعاني مفرداته، مع شات تفاعلي للتفسير والنطق الصحيح، وتسهيلات بصرية متكاملة.",
-        "a11y_bar_title": "👁️ إعدادات اللغة والرؤية (بُعد وقُصر النظر)",
+        "a11y_bar_title": "👁️ إعدادات اللغة والرؤية (لكبار السن وبُعد وقُصر النظر)",
         "settings_btn": "⚙️ الإعدادات والرؤية",
         "font_label": "🔠 حجم الخط",
         "menu_label": "القائمة",
         "share_btn": "🔗 شارك الموقع",
+        "feedback_title": "⭐ قيّم التطبيق",
+        "feedback_desc": "رأيك يساعدنا على التحسين، والاستبيان لا يستغرق أكثر من دقيقتين.",
+        "feedback_btn": "📝 افتح استبيان التقييم",
         "share_title": "شارك مُيَسِّر مع أحبابك",
         "share_desc": "انشر الخير: أرسل رابط المنصة لأهلك وأصدقائك لينتفعوا بتفسير القرآن الكريم الموثّق.",
         "share_copy": "📋 نسخ الرابط",
@@ -61,7 +66,7 @@ LANGUAGES = {
         "vision_label": "👓 نمط الرؤية المريح:",
         "vision_modes": {
             "standard": "🎨 قياسي",
-            "seniors": "👴 خط كبير",
+            "seniors": "👴 كبار السن وبُعد النظر (خط كبير)",
             "high_contrast": "◐ تباين عالي جداً",
             "dark_comfort": "🌙 ليلي مريح لقُصر النظر",
         },
@@ -115,7 +120,7 @@ LANGUAGES = {
         "download_btn": "📥 تحميل (TXT)",
         "ask_chat_btn": "💬 اسأل عن تفسيرها أو نطقها",
         "copy_hint": "اضغط على أيقونة النسخ في الزاوية العلوية للصندوق لنسخ التفسير الكامل:",
-        "listen_label": "🔊 الاستماع الصوتي للتفسير :",
+        "listen_label": "🔊 الاستماع الصوتي للتفسير (مناسب لكبار السن وضعاف البصر):",
         "play_audio": "▶️ استمع للتفسير",
         "stop_audio": "⏹️ إيقاف الصوت",
         "feat1_t": "📚 مصادر تفسير معتمدة",
@@ -146,6 +151,9 @@ LANGUAGES = {
         "font_label": "🔠 Text size",
         "menu_label": "Menu",
         "share_btn": "🔗 Share site",
+        "feedback_title": "⭐ Rate the app",
+        "feedback_desc": "Your feedback helps us improve. The survey takes about two minutes.",
+        "feedback_btn": "📝 Open the survey",
         "share_title": "Share Muyassir with your loved ones",
         "share_desc": "Spread the benefit: send the link to family and friends to explore authentic Quran Tafsir.",
         "share_copy": "📋 Copy link",
@@ -243,6 +251,9 @@ LANGUAGES = {
         "font_label": "🔠 فونٹ کا سائز",
         "menu_label": "مینو",
         "share_btn": "🔗 سائٹ شیئر کریں",
+        "feedback_title": "⭐ ایپ کی رائے دیں",
+        "feedback_desc": "آپ کی رائے بہتری میں مدد کرتی ہے، سروے میں دو منٹ لگتے ہیں۔",
+        "feedback_btn": "📝 سروے کھولیں",
         "share_title": "مُیَسِّر اپنے پیاروں کے ساتھ شیئر کریں",
         "share_desc": "خیر پھیلائیں: لنک اہلِ خانہ اور دوستوں کو بھیجیں تاکہ وہ مستند تفسیرِ قرآن سے فائدہ اٹھائیں۔",
         "share_copy": "📋 لنک کاپی کریں",
@@ -340,6 +351,9 @@ LANGUAGES = {
         "font_label": "🔠 Taille du texte",
         "menu_label": "Menu",
         "share_btn": "🔗 Partager le site",
+        "feedback_title": "⭐ Évaluer l'application",
+        "feedback_desc": "Votre avis nous aide à nous améliorer. Le sondage prend environ deux minutes.",
+        "feedback_btn": "📝 Ouvrir le sondage",
         "share_title": "Partagez Muyassir avec vos proches",
         "share_desc": "Faites connaître la plateforme à votre famille et vos amis pour découvrir le Tafsir authentique du Coran.",
         "share_copy": "📋 Copier le lien",
@@ -437,6 +451,9 @@ LANGUAGES = {
         "font_label": "🔠 Yazı boyutu",
         "menu_label": "Menü",
         "share_btn": "🔗 Siteyi paylaş",
+        "feedback_title": "⭐ Uygulamayı değerlendirin",
+        "feedback_desc": "Geri bildiriminiz gelişmemize yardımcı olur. Anket yaklaşık iki dakika sürer.",
+        "feedback_btn": "📝 Anketi aç",
         "share_title": "Muyassir'i sevdiklerinizle paylaşın",
         "share_desc": "Bağlantıyı aile ve arkadaşlarınıza gönderin; güvenilir Kur'an tefsirinden faydalansınlar.",
         "share_copy": "📋 Bağlantıyı kopyala",
@@ -534,6 +551,9 @@ LANGUAGES = {
         "font_label": "🔠 Ukuran huruf",
         "menu_label": "Menu",
         "share_btn": "🔗 Bagikan situs",
+        "feedback_title": "⭐ Beri penilaian",
+        "feedback_desc": "Masukan Anda membantu kami berkembang. Survei hanya sekitar dua menit.",
+        "feedback_btn": "📝 Buka survei",
         "share_title": "Bagikan Muyassir kepada orang tercinta",
         "share_desc": "Kirim tautan ke keluarga dan teman agar mereka dapat mempelajari tafsir Al-Qur'an yang tepercaya.",
         "share_copy": "📋 Salin tautan",
@@ -1070,7 +1090,7 @@ html, body, .stApp, .stApp button, .stApp input, .stApp textarea, [data-baseweb]
 .st-key-nav .stButton > button[data-testid="stBaseButton-secondary"]:hover {background: __MINT__ !important;}
 
 /* ---------- بطاقات الأقسام ---------- */
-.st-key-searchcard, .st-key-actions, .st-key-sharecard {
+.st-key-searchcard, .st-key-actions, .st-key-sharecard, .st-key-feedbackcard {
     background: __CARD__;
     border: __BW__ solid __BORDER__;
     border-radius: 16px;
@@ -1169,6 +1189,14 @@ ul[role="listbox"] li, [data-baseweb="menu"] li {color: __TEXT__ !important;}
 .stDownloadButton > button, .stDownloadButton > button * {
     color: __TEXT__ !important;
 }
+
+/* زر رابط الاستبيان: ألوان صريحة على الرابط وكل ما بداخله */
+.stLinkButton a, .stLinkButton a * {color: __ON_PRIMARY__ !important; text-decoration: none !important; font-weight: 800;}
+.stLinkButton a {
+    background: __PRIMARY_BG__ !important; border: 1.5px solid #E7C766 !important; border-radius: 16px !important;
+    min-height: __BTN_MIN_H__; display: flex; align-items: center; justify-content: center;
+}
+.stLinkButton a:hover {filter: brightness(1.08);}
 
 /* ---------- لافتة الآية ---------- */
 .quran-banner {
@@ -1391,7 +1419,7 @@ html.muy-has-toggle .muy-toggle {
     }
     .stTabs [data-baseweb="tab"] {padding: 8px 12px; font-size: 0.95rem;}
     .feature-box {min-height: 0;}
-    .st-key-searchcard, .st-key-actions, .st-key-sharecard {padding: 1rem 1rem;}
+    .st-key-searchcard, .st-key-actions, .st-key-sharecard, .st-key-feedbackcard {padding: 1rem 1rem;}
 }
 """
 
@@ -1452,6 +1480,18 @@ def get_app_url() -> str:
     except Exception:
         pass
     return os.getenv("APP_URL", "").strip()
+
+
+def get_feedback_url() -> str:
+    """رابط استبيان التقييم (فورم Google). يُقرأ من FEEDBACK_FORM_URL في secrets أو البيئة؛ وإن لم يوجد لا تظهر البطاقة."""
+    url = ""
+    try:
+        if "FEEDBACK_FORM_URL" in st.secrets:
+            url = str(st.secrets["FEEDBACK_FORM_URL"]).strip()
+    except Exception:
+        pass
+    url = url or os.getenv("FEEDBACK_FORM_URL", "").strip()
+    return url if url.lower().startswith(("https://", "http://")) else ""
 
 
 def run_async(coro):
@@ -1961,12 +2001,77 @@ def stream_direct_chat(api_key: str, messages: list, target_lang: str, on_text=N
     return stream_gemini(api_key, contents, system_instruction, on_text)
 
 
+try:
+    import edge_tts
+    HAS_EDGE_TTS = True
+except ImportError:
+    HAS_EDGE_TTS = False
+
+EDGE_VOICES = {
+    "ar": "ar-SA-HamedNeural",
+    "en": "en-US-AriaNeural",
+    "ur": "ur-PK-AsadNeural",
+    "fr": "fr-FR-DeniseNeural",
+    "tr": "tr-TR-EmelNeural",
+    "id": "id-ID-ArdiNeural",
+}
+
+
+def _pick_edge_voice(text: str, tts_lang: str) -> str:
+    # إذا كان النص يحتوي على حروف عربية واضحة، نفضّل الصوت العربي حتى لا تُنطق العربية بلكنة أجنبية
+    arabic_chars = len(re.findall(r"[\u0600-\u06FF]", text))
+    if arabic_chars >= 15 and not tts_lang.lower().startswith("ar"):
+        return EDGE_VOICES["ar"]
+    prefix = (tts_lang or "ar").split("-")[0].lower()
+    return EDGE_VOICES.get(prefix, EDGE_VOICES["ar"])
+
+
+async def _synth_edge_mp3(text: str, voice: str) -> bytes:
+    buf = io.BytesIO()
+    communicate = edge_tts.Communicate(text=text, voice=voice, rate="-5%")
+    async for chunk in communicate.stream():
+        if chunk.get("type") == "audio" and chunk.get("data"):
+            buf.write(chunk["data"])
+    return buf.getvalue()
+
+
+def _get_cached_tts_audio(clean_text: str, tts_lang: str) -> bytes | None:
+    if not HAS_EDGE_TTS or not clean_text.strip():
+        return None
+    voice = _pick_edge_voice(clean_text, tts_lang)
+    cache_key = hashlib.sha256(f"{voice}:{clean_text}".encode("utf-8")).hexdigest()
+    audio_cache = st.session_state.setdefault("tts_audio_cache", {})
+    if cache_key in audio_cache:
+        return audio_cache[cache_key]
+    try:
+        audio_bytes = run_async(_synth_edge_mp3(clean_text, voice))
+        if audio_bytes:
+            # الاحتفاظ بآخر 25 مقطعاً فقط لتجنب استهلاك الذاكرة
+            if len(audio_cache) >= 25:
+                oldest_key = next(iter(audio_cache))
+                del audio_cache[oldest_key]
+            audio_cache[cache_key] = audio_bytes
+            return audio_bytes
+    except Exception:
+        return None
+    return None
+
+
 def render_audio_player(text_to_read: str, tts_lang: str, play_label: str, stop_label: str, dir_str: str):
-    clean_text = re.sub(r"[#*`_﴿﴾]", "", text_to_read)[:2500]
-    payload = json.dumps(clean_text)
+    clean_text = re.sub(r"[#*`_﴿﴾]", "", text_to_read or "").strip()[:2500]
+    if not clean_text:
+        return
+
+    mp3_bytes = _get_cached_tts_audio(clean_text, tts_lang)
+    if mp3_bytes:
+        st.audio(mp3_bytes, format="audio/mp3")
+        return
+
+    # احتياطي تلقائي عبر قارئ المتصفح إذا لم يتوفر edge-tts أو تعذّر التوليد
+    payload = json.dumps(clean_text, ensure_ascii=False)
     lang_json = json.dumps(tts_lang)
     html_code = f"""
-    <div style="direction:{dir_str}; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-family:sans-serif;">
+    <div style="direction:{dir_str}; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-family:'Tajawal',sans-serif;">
       <button onclick="speakText()" style="background:#0C7F61; color:#fff; border:2px solid #E7C766; border-radius:14px; padding:10px 18px; font-size:16px; font-weight:bold; cursor:pointer;">
         {play_label}
       </button>
@@ -1980,7 +2085,7 @@ def render_audio_player(text_to_read: str, tts_lang: str, play_label: str, stop_
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance({payload});
         utter.lang = {lang_json};
-        utter.rate = 0.9;
+        utter.rate = 0.92;
         window.speechSynthesis.speak(utter);
       }}
       function stopText() {{
@@ -2653,6 +2758,14 @@ else:
                         st.session_state.chat_history.append({"role": "assistant", "content": ai_reply})
                     except Exception as e:
                         st.error(f"Error: {describe_error(e)}")
+
+# ================= بطاقة تقييم التطبيق (تظهر فقط إذا ضُبط FEEDBACK_FORM_URL) =================
+_feedback_url = get_feedback_url()
+if _feedback_url:
+    with st.container(key="feedbackcard"):
+        st.markdown(f'<div class="share-title">{T["feedback_title"]}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="share-desc">{T["feedback_desc"]}</div>', unsafe_allow_html=True)
+        st.link_button(T["feedback_btn"], _feedback_url, use_container_width=True)
 
 # ================= بطاقة مشاركة الموقع =================
 with st.container(key="sharecard"):
