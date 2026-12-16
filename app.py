@@ -94,8 +94,16 @@ LANGUAGES = {
         ],
         "server_ok": "🟢 الخادم الذكي مفعّل ومتصل",
         "api_label": "🔑 مفتاح Gemini API:",
-        "search_label": "🔎 اكتب اسم السورة ورقم الآية، أو جزءاً من آية أو موضوعاً قرآنياً:",
-        "search_ph": "مثال: البقرة 255، سورة الملك آية 1-5، أو آيات الصبر والفرج...",
+        "search_label": "🔎 اختر السورة ثم اكتب رقم الآية (أو مدى مثل 1-5):",
+        "search_ph": "مثال: 255 أو 1-5 (تُقبل الأرقام العربية والإنجليزية)",
+        "surah_lbl": "السورة",
+        "verse_lbl": "رقم الآية",
+        "err_nan": "⚠️ اكتب رقماً صحيحاً للآية، أو مدى مثل 1-5.",
+        "err_range": "⚠️ هذه السورة فيها {n} آية فقط، اكتب رقماً بين 1 و {n}.",
+        "err_many": "⚠️ الحد الأقصى {m} آية في الطلب الواحد. لتفسير جزء محدد اسأل الشات الذكي.",
+        "err_need": "⚠️ هذه السورة طويلة، اكتب رقم الآية أو مدى مثل 1-5.",
+        "chat_hint": "💬 تريد تفسير كلمة أو جزء معيّن من الآية؟ اسأل الشات الذكي:",
+        "chat_hint_btn": "💬 افتح الشات الذكي",
         "search_btn": "✨ فسّر الآية",
         "spinner_tafsir": "جاري استخراج التفسير الموثق من خادم Tafsir MCP...",
         "tab_tafsir": "📖 التفسير الموثق",
@@ -183,8 +191,16 @@ LANGUAGES = {
         ],
         "server_ok": "🟢 AI Server Active & Connected",
         "api_label": "🔑 Gemini API Key:",
-        "search_label": "🔎 Enter Surah name & verse number, part of a verse, or a Quranic topic:",
-        "search_ph": "Example: Al-Baqarah 255, Surah Al-Mulk 1-5, or verses about patience...",
+        "search_label": "🔎 Pick a Surah, then type the verse number (or a range like 1-5):",
+        "search_ph": "Example: 255 or 1-5 (Arabic or English digits)",
+        "surah_lbl": "Surah",
+        "verse_lbl": "Verse number",
+        "err_nan": "⚠️ Enter a valid verse number or a range like 1-5.",
+        "err_range": "⚠️ This Surah has only {n} verses. Enter a number between 1 and {n}.",
+        "err_many": "⚠️ Maximum {m} verses per request. To explain a specific part, ask the smart chat.",
+        "err_need": "⚠️ This Surah is long. Enter a verse number or a range like 1-5.",
+        "chat_hint": "💬 Want a specific word or part explained? Ask the smart chat:",
+        "chat_hint_btn": "💬 Open smart chat",
         "search_btn": "✨ Explain Verse",
         "spinner_tafsir": "Fetching authentic Tafsir from Tafsir MCP server...",
         "tab_tafsir": "📖 Authentic Tafsir",
@@ -272,8 +288,16 @@ LANGUAGES = {
         ],
         "server_ok": "🟢 سرور فعال اور منسلک ہے",
         "api_label": "🔑 Gemini API کلید:",
-        "search_label": "🔎 سورت کا نام اور آیت نمبر یا قرآنی موضوع لکھیں:",
-        "search_ph": "مثال: البقرہ 255، سورۃ الملک 1-5، یا صبر کی آیات...",
+        "search_label": "🔎 سورت منتخب کریں، پھر آیت نمبر (یا 1-5 جیسی حد) لکھیں:",
+        "search_ph": "مثال: 255 یا 1-5 (عربی یا انگریزی ہندسے)",
+        "surah_lbl": "سورت",
+        "verse_lbl": "آیت نمبر",
+        "err_nan": "⚠️ درست آیت نمبر یا 1-5 جیسی حد لکھیں۔",
+        "err_range": "⚠️ اس سورت میں صرف {n} آیات ہیں، 1 سے {n} کے درمیان نمبر لکھیں۔",
+        "err_many": "⚠️ ایک درخواست میں زیادہ سے زیادہ {m} آیات۔ کسی خاص حصے کی تفسیر کے لیے اسمارٹ چیٹ سے پوچھیں۔",
+        "err_need": "⚠️ یہ سورت لمبی ہے، آیت نمبر یا 1-5 جیسی حد لکھیں۔",
+        "chat_hint": "💬 کسی خاص لفظ یا حصے کی تفسیر چاہیے؟ اسمارٹ چیٹ سے پوچھیں:",
+        "chat_hint_btn": "💬 اسمارٹ چیٹ کھولیں",
         "search_btn": "✨ تفسیر دیکھیں",
         "spinner_tafsir": "مستند تفسیر حاصل کی جا رہی ہے...",
         "tab_tafsir": "📖 مستند تفسیر",
@@ -361,8 +385,16 @@ LANGUAGES = {
         ],
         "server_ok": "🟢 Serveur IA Actif",
         "api_label": "🔑 Clé API Gemini :",
-        "search_label": "🔎 Entrez le nom de la sourate et le verset, ou un thème coranique :",
-        "search_ph": "Exemple : Al-Baqarah 255, Sourate Al-Mulk 1-5...",
+        "search_label": "🔎 Choisissez une sourate, puis saisissez le numéro du verset (ou une plage comme 1-5) :",
+        "search_ph": "Exemple : 255 ou 1-5 (chiffres arabes ou occidentaux)",
+        "surah_lbl": "Sourate",
+        "verse_lbl": "Numéro du verset",
+        "err_nan": "⚠️ Saisissez un numéro de verset valide ou une plage comme 1-5.",
+        "err_range": "⚠️ Cette sourate ne compte que {n} versets. Saisissez un nombre entre 1 et {n}.",
+        "err_many": "⚠️ Maximum {m} versets par demande. Pour expliquer une partie précise, interrogez le chat intelligent.",
+        "err_need": "⚠️ Cette sourate est longue. Saisissez un numéro de verset ou une plage comme 1-5.",
+        "chat_hint": "💬 Besoin d'un mot ou d'un passage précis ? Demandez au chat intelligent :",
+        "chat_hint_btn": "💬 Ouvrir le chat intelligent",
         "search_btn": "✨ Expliquer",
         "spinner_tafsir": "Extraction du Tafsir authentique...",
         "tab_tafsir": "📖 Tafsir Authentique",
@@ -450,8 +482,16 @@ LANGUAGES = {
         ],
         "server_ok": "🟢 Sunucu Aktif",
         "api_label": "🔑 Gemini API Anahtarı:",
-        "search_label": "🔎 Sure adı ve ayet numarası veya bir konu yazın:",
-        "search_ph": "Örnek: Bakara 255, Mülk Suresi 1-5...",
+        "search_label": "🔎 Bir sure seçin, sonra ayet numarasını (veya 1-5 gibi bir aralık) yazın:",
+        "search_ph": "Örnek: 255 veya 1-5 (Arap veya Latin rakamları)",
+        "surah_lbl": "Sure",
+        "verse_lbl": "Ayet numarası",
+        "err_nan": "⚠️ Geçerli bir ayet numarası veya 1-5 gibi bir aralık yazın.",
+        "err_range": "⚠️ Bu surede yalnızca {n} ayet var. 1 ile {n} arasında bir sayı yazın.",
+        "err_many": "⚠️ Her istekte en fazla {m} ayet. Belirli bir bölümü sormak için akıllı sohbeti kullanın.",
+        "err_need": "⚠️ Bu sure uzun. Ayet numarası veya 1-5 gibi bir aralık yazın.",
+        "chat_hint": "💬 Belirli bir kelime veya bölümün tefsirini mi istiyorsunuz? Akıllı sohbete sorun:",
+        "chat_hint_btn": "💬 Akıllı sohbeti aç",
         "search_btn": "✨ Tefsir Et",
         "spinner_tafsir": "Tefsir kaynaklarından getiriliyor...",
         "tab_tafsir": "📖 Güvenilir Tefsir",
@@ -539,8 +579,16 @@ LANGUAGES = {
         ],
         "server_ok": "🟢 Server AI Aktif",
         "api_label": "🔑 Kunci API Gemini:",
-        "search_label": "🔎 Masukkan nama surah & nomor ayat, atau topik Al-Qur'an:",
-        "search_ph": "Contoh: Al-Baqarah 255, Surah Al-Mulk 1-5...",
+        "search_label": "🔎 Pilih surah, lalu ketik nomor ayat (atau rentang seperti 1-5):",
+        "search_ph": "Contoh: 255 atau 1-5 (angka Arab atau Latin)",
+        "surah_lbl": "Surah",
+        "verse_lbl": "Nomor ayat",
+        "err_nan": "⚠️ Ketik nomor ayat yang valid atau rentang seperti 1-5.",
+        "err_range": "⚠️ Surah ini hanya memiliki {n} ayat. Ketik angka antara 1 dan {n}.",
+        "err_many": "⚠️ Maksimal {m} ayat per permintaan. Untuk menafsirkan bagian tertentu, tanyakan ke chat cerdas.",
+        "err_need": "⚠️ Surah ini panjang. Ketik nomor ayat atau rentang seperti 1-5.",
+        "chat_hint": "💬 Ingin tafsir kata atau bagian tertentu? Tanyakan ke chat cerdas:",
+        "chat_hint_btn": "💬 Buka chat cerdas",
         "search_btn": "✨ Tafsirkan",
         "spinner_tafsir": "Mengambil tafsir tepercaya dari Tafsir MCP...",
         "tab_tafsir": "📖 Tafsir Autentik",
@@ -579,6 +627,110 @@ if "line_spacing" not in st.session_state:
     st.session_state.line_spacing = "2.25"
 if "app_mode" not in st.session_state:
     st.session_state.app_mode = "cards"
+
+# ================= بيانات السور (الاسم، الاسم اللاتيني، عدد الآيات) =================
+SURAHS = [
+    ("الفاتحة", "Al-Fatihah", 7), ("البقرة", "Al-Baqarah", 286), ("آل عمران", "Ali 'Imran", 200),
+    ("النساء", "An-Nisa", 176), ("المائدة", "Al-Ma'idah", 120), ("الأنعام", "Al-An'am", 165),
+    ("الأعراف", "Al-A'raf", 206), ("الأنفال", "Al-Anfal", 75), ("التوبة", "At-Tawbah", 129),
+    ("يونس", "Yunus", 109), ("هود", "Hud", 123), ("يوسف", "Yusuf", 111),
+    ("الرعد", "Ar-Ra'd", 43), ("إبراهيم", "Ibrahim", 52), ("الحجر", "Al-Hijr", 99),
+    ("النحل", "An-Nahl", 128), ("الإسراء", "Al-Isra", 111), ("الكهف", "Al-Kahf", 110),
+    ("مريم", "Maryam", 98), ("طه", "Taha", 135), ("الأنبياء", "Al-Anbiya", 112),
+    ("الحج", "Al-Hajj", 78), ("المؤمنون", "Al-Mu'minun", 118), ("النور", "An-Nur", 64),
+    ("الفرقان", "Al-Furqan", 77), ("الشعراء", "Ash-Shu'ara", 227), ("النمل", "An-Naml", 93),
+    ("القصص", "Al-Qasas", 88), ("العنكبوت", "Al-'Ankabut", 69), ("الروم", "Ar-Rum", 60),
+    ("لقمان", "Luqman", 34), ("السجدة", "As-Sajdah", 30), ("الأحزاب", "Al-Ahzab", 73),
+    ("سبأ", "Saba", 54), ("فاطر", "Fatir", 45), ("يس", "Ya-Sin", 83),
+    ("الصافات", "As-Saffat", 182), ("ص", "Sad", 88), ("الزمر", "Az-Zumar", 75),
+    ("غافر", "Ghafir", 85), ("فصلت", "Fussilat", 54), ("الشورى", "Ash-Shura", 53),
+    ("الزخرف", "Az-Zukhruf", 89), ("الدخان", "Ad-Dukhan", 59), ("الجاثية", "Al-Jathiyah", 37),
+    ("الأحقاف", "Al-Ahqaf", 35), ("محمد", "Muhammad", 38), ("الفتح", "Al-Fath", 29),
+    ("الحجرات", "Al-Hujurat", 18), ("ق", "Qaf", 45), ("الذاريات", "Adh-Dhariyat", 60),
+    ("الطور", "At-Tur", 49), ("النجم", "An-Najm", 62), ("القمر", "Al-Qamar", 55),
+    ("الرحمن", "Ar-Rahman", 78), ("الواقعة", "Al-Waqi'ah", 96), ("الحديد", "Al-Hadid", 29),
+    ("المجادلة", "Al-Mujadila", 22), ("الحشر", "Al-Hashr", 24), ("الممتحنة", "Al-Mumtahanah", 13),
+    ("الصف", "As-Saff", 14), ("الجمعة", "Al-Jumu'ah", 11), ("المنافقون", "Al-Munafiqun", 11),
+    ("التغابن", "At-Taghabun", 18), ("الطلاق", "At-Talaq", 12), ("التحريم", "At-Tahrim", 12),
+    ("الملك", "Al-Mulk", 30), ("القلم", "Al-Qalam", 52), ("الحاقة", "Al-Haqqah", 52),
+    ("المعارج", "Al-Ma'arij", 44), ("نوح", "Nuh", 28), ("الجن", "Al-Jinn", 28),
+    ("المزمل", "Al-Muzzammil", 20), ("المدثر", "Al-Muddaththir", 56), ("القيامة", "Al-Qiyamah", 40),
+    ("الإنسان", "Al-Insan", 31), ("المرسلات", "Al-Mursalat", 50), ("النبأ", "An-Naba", 40),
+    ("النازعات", "An-Nazi'at", 46), ("عبس", "'Abasa", 42), ("التكوير", "At-Takwir", 29),
+    ("الانفطار", "Al-Infitar", 19), ("المطففين", "Al-Mutaffifin", 36), ("الانشقاق", "Al-Inshiqaq", 25),
+    ("البروج", "Al-Buruj", 22), ("الطارق", "At-Tariq", 17), ("الأعلى", "Al-A'la", 19),
+    ("الغاشية", "Al-Ghashiyah", 26), ("الفجر", "Al-Fajr", 30), ("البلد", "Al-Balad", 20),
+    ("الشمس", "Ash-Shams", 15), ("الليل", "Al-Layl", 21), ("الضحى", "Ad-Duha", 11),
+    ("الشرح", "Ash-Sharh", 8), ("التين", "At-Tin", 8), ("العلق", "Al-'Alaq", 19),
+    ("القدر", "Al-Qadr", 5), ("البينة", "Al-Bayyinah", 8), ("الزلزلة", "Az-Zalzalah", 8),
+    ("العاديات", "Al-'Adiyat", 11), ("القارعة", "Al-Qari'ah", 11), ("التكاثر", "At-Takathur", 8),
+    ("العصر", "Al-'Asr", 3), ("الهمزة", "Al-Humazah", 9), ("الفيل", "Al-Fil", 5),
+    ("قريش", "Quraysh", 4), ("الماعون", "Al-Ma'un", 7), ("الكوثر", "Al-Kawthar", 3),
+    ("الكافرون", "Al-Kafirun", 6), ("النصر", "An-Nasr", 3), ("المسد", "Al-Masad", 5),
+    ("الإخلاص", "Al-Ikhlas", 4), ("الفلق", "Al-Falaq", 5), ("الناس", "An-Nas", 6),
+]
+assert len(SURAHS) == 114 and sum(x[2] for x in SURAHS) == 6236
+
+# الأمثلة السريعة: (رقم السورة، من آية، إلى آية، تعليمات إضافية). الترتيب يطابق T["examples"].
+EXAMPLE_REFS = [
+    (2, 255, 255, ""),
+    (112, 1, 4, ""),
+    (65, 3, 3, ""),
+    (103, 1, 3, " Compare the views of the major mufassirs."),
+]
+MAX_VERSE_SPAN = 20
+_DIGIT_MAP = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+
+
+def normalize_digits(text: str) -> str:
+    """يحوّل الأرقام العربية-الهندية والفارسية إلى أرقام إنجليزية، ويوحّد رموز الشرطة."""
+    out = (text or "").translate(_DIGIT_MAP)
+    for dash in ("–", "—", "ـ", "−", "~", "،"):
+        out = out.replace(dash, "-" if dash != "،" else " ")
+    return out.strip()
+
+
+def parse_verse_input(raw: str, ayah_count: int):
+    """يرجع (الحالة، من، إلى). الحالات: ok / nan / range / many / need."""
+    txt = normalize_digits(raw)
+    if not txt:
+        if ayah_count <= MAX_VERSE_SPAN:
+            return "ok", 1, ayah_count
+        return "need", 0, 0
+    m = re.fullmatch(r"(\d{1,3})(?:\s*(?:-|to|إلى|الى)\s*(\d{1,3}))?", txt, flags=re.IGNORECASE)
+    if not m:
+        return "nan", 0, 0
+    a = int(m.group(1)); b = int(m.group(2)) if m.group(2) else a
+    if a < 1 or b < 1 or b < a:
+        return "nan", 0, 0
+    if a > ayah_count or b > ayah_count:
+        return "range", a, b
+    if b - a + 1 > MAX_VERSE_SPAN:
+        return "many", a, b
+    return "ok", a, b
+
+
+def build_query(idx: int, a: int, b: int, extra: str = "") -> str:
+    ar_name, translit, count = SURAHS[idx]
+    n = idx + 1
+    rng = f"{a}" if a == b else f"{a}-{b}"
+    q_text = f"سورة {ar_name} (Surah {translit}, #{n}) — الآية/الآيات {rng} (Quran {n}:{rng})"
+    if a == 1 and b == count:
+        q_text += " — the whole Surah"
+    return q_text + extra
+
+
+def surah_label(idx: int) -> str:
+    ar_name, translit, _ = SURAHS[idx]
+    if st.session_state.get("ui_lang", "ar") == "ar":
+        return f"{idx + 1}. {ar_name}"
+    return f"{idx + 1}. {ar_name} — {translit}"
+
+
+# حالة حقول البحث تُحفظ دائماً حتى عند التنقل بين الوضعين
+for _k, _d in (("sel_surah", 1), ("verse_in", "")):
+    st.session_state[_k] = st.session_state.get(_k, _d)
+
 if "last_query" not in st.session_state:
     st.session_state.last_query = ""
 if "last_result" not in st.session_state:
@@ -634,9 +786,12 @@ def set_mode(mode: str):
     st.session_state.app_mode = mode
 
 
-def trigger_example(prompt_value: str):
+def trigger_example(example_idx: int):
+    surah_no, a, b, extra = EXAMPLE_REFS[example_idx]
     st.session_state.app_mode = "cards"
-    st.session_state.trigger_query = prompt_value
+    st.session_state.sel_surah = surah_no - 1
+    st.session_state.verse_in = f"{a}" if a == b else f"{a}-{b}"
+    st.session_state.trigger_query = build_query(surah_no - 1, a, b, extra)
     st.session_state.close_sidebar = True
 
 
@@ -1714,13 +1869,13 @@ with st.sidebar:
     )
 
     st.markdown(f'<div class="side-h sep">{T["sidebar_examples"]}</div>', unsafe_allow_html=True)
-    for i, (label, prompt_val) in enumerate(T["examples"]):
+    for i, (label, _unused) in enumerate(T["examples"]):
         st.button(
             label,
             key=f"example_btn_{i}",
             use_container_width=True,
             on_click=trigger_example,
-            args=(prompt_val,),
+            args=(i,),
         )
 
     st.markdown(f'<div class="side-h sep">{T["sidebar_chat_ex"]}</div>', unsafe_allow_html=True)
@@ -1785,15 +1940,22 @@ if st.session_state.app_mode == "cards":
     with st.container(key="searchcard"):
         st.markdown(f'<span class="search-label">{T["search_label"]}</span>', unsafe_allow_html=True)
 
-        col_input, col_btn = st.columns([4.8, 1.5])
-        with col_input:
-            user_query = st.text_input(
-                "Query",
-                placeholder=T["search_ph"],
-                label_visibility="collapsed",
+        col_surah, col_verse = st.columns([3, 2])
+        with col_surah:
+            st.selectbox(
+                T["surah_lbl"],
+                options=list(range(114)),
+                key="sel_surah",
+                format_func=surah_label,
             )
-        with col_btn:
-            search_btn = st.button(T["search_btn"], type="primary", use_container_width=True)
+        with col_verse:
+            st.text_input(T["verse_lbl"], key="verse_in", placeholder=T["search_ph"])
+        search_btn = st.button(T["search_btn"], type="primary", use_container_width=True)
+        hint_col, hint_btn_col = st.columns([3, 2])
+        with hint_col:
+            st.markdown(f'<div class="chips-label" style="margin-top:0.4rem">{T["chat_hint"]}</div>', unsafe_allow_html=True)
+        with hint_btn_col:
+            st.button(T["chat_hint_btn"], key="hint_chat_btn", use_container_width=True, on_click=set_mode, args=("chat",))
 
         if not st.session_state.last_result:
             st.markdown(f'<div class="chips-label">{T["sidebar_examples"]}</div>', unsafe_allow_html=True)
@@ -1803,19 +1965,30 @@ if st.session_state.app_mode == "cards":
                     for offset, chip_col in enumerate(chip_cols):
                         idx = row_start + offset
                         if idx < len(T["examples"]):
-                            chip_label, chip_prompt = T["examples"][idx]
+                            chip_label, _unused = T["examples"][idx]
                             with chip_col:
                                 st.button(
                                     chip_label,
                                     key=f"chip_btn_{idx}",
                                     use_container_width=True,
                                     on_click=trigger_example,
-                                    args=(chip_prompt,),
+                                    args=(idx,),
                                 )
 
     active_query = ""
-    if search_btn and user_query.strip():
-        active_query = user_query.strip()
+    if search_btn:
+        _idx = int(st.session_state.sel_surah)
+        _status, _a, _b = parse_verse_input(st.session_state.verse_in, SURAHS[_idx][2])
+        if _status == "ok":
+            active_query = build_query(_idx, _a, _b)
+        elif _status == "range":
+            st.warning(T["err_range"].format(n=SURAHS[_idx][2]))
+        elif _status == "many":
+            st.warning(T["err_many"].format(m=MAX_VERSE_SPAN))
+        elif _status == "need":
+            st.warning(T["err_need"])
+        else:
+            st.warning(T["err_nan"])
     elif st.session_state.trigger_query:
         active_query = st.session_state.trigger_query
         st.session_state.trigger_query = ""
