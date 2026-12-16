@@ -1129,10 +1129,25 @@ section[data-testid="stSidebar"] .stButton > button {
 
 /* ---------- القائمة الجانبية في الجوال: درج منزلق بزر ☰ ---------- */
 .muy-toggle, .muy-backdrop {display: none;}
+/* القائمة المغلقة تختفي كلياً (لا تترك شريطاً) في كل الأحجام، وزرنا ☰ هو المفتاح الموحّد */
+section[data-testid="stSidebar"][aria-expanded="false"] {display: none !important;}
+html.muy-has-toggle [data-testid="stExpandSidebarButton"],
+html.muy-has-toggle [data-testid="stSidebarCollapsedControl"],
+html.muy-has-toggle [data-testid="collapsedControl"] {display: none !important;}
+/* كمبيوتر وآيباد: مقبض ☰ جانبي يظهر فقط حين تكون القائمة مغلقة */
+@media (min-width: 769px) {
+    .muy-toggle {
+        display: flex; align-items: center; justify-content: center;
+        position: fixed; top: 50%; transform: translateY(-50%); inset-inline-start: 8px;
+        width: 40px; height: 72px; padding: 0; border-radius: 14px;
+        border: 1.5px solid #E7C766; background: __PRIMARY_BG__; color: __ON_PRIMARY__;
+        font-family: 'Tajawal', sans-serif; font-size: 1.4rem; font-weight: 800; line-height: 1;
+        cursor: pointer; z-index: 1000003; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.55);
+    }
+    .muy-toggle:hover {filter: brightness(1.08);}
+    .muy-toggle.muy-open {display: none;}
+}
 @media (max-width: 768px) {
-    html.muy-has-toggle [data-testid="stExpandSidebarButton"],
-    html.muy-has-toggle [data-testid="stSidebarCollapsedControl"],
-    html.muy-has-toggle [data-testid="collapsedControl"] {display: none !important;}
 
     section[data-testid="stSidebar"] {
         position: fixed !important;
@@ -1146,8 +1161,6 @@ section[data-testid="stSidebar"] .stButton > button {
         overflow-y: auto !important;
         box-shadow: 0 0 44px rgba(0, 0, 0, 0.38);
     }
-    section[data-testid="stSidebar"][aria-expanded="false"] {display: none !important;}
-
     .muy-toggle {
         display: flex; align-items: center; justify-content: center;
         position: fixed; top: 10px; inset-inline-start: 12px;
