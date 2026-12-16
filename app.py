@@ -1573,12 +1573,21 @@ SIDEBAR_BOOT_JS = r"""
   D.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && isMobile() && expanded()) { closeSidebar(); } });
   function sync() {
     var e = expanded();
-    toggle.textContent = e ? "✕" : "☰";
-    toggle.setAttribute("aria-expanded", e ? "true" : "false");
+    var icon = e ? "✕" : "☰";
+    if (toggle.textContent !== icon) { toggle.textContent = icon; }
+    toggle.setAttribute("aria-pressed", e ? "true" : "false");
     if (e) { toggle.classList.add("muy-open"); back.classList.add("muy-show"); }
     else { toggle.classList.remove("muy-open"); back.classList.remove("muy-show"); }
   }
-  new MutationObserver(sync).observe(D.body, { attributes: true, subtree: true, attributeFilter: ["aria-expanded"] });
+  // نراقب aria-expanded للقائمة الجانبية فقط، ونتجاهل أي تغيير يصدر عن عناصرنا حتى لا تتكوّن حلقة لا نهائية.
+  new MutationObserver(function (mutations) {
+    for (var i = 0; i < mutations.length; i++) {
+      var t = mutations[i].target;
+      if (t === toggle || t === back) { continue; }
+      sync();
+      return;
+    }
+  }).observe(D.body, { attributes: true, subtree: true, attributeFilter: ["aria-expanded"] });
   window.addEventListener("resize", sync);
   D.documentElement.classList.add("muy-has-toggle");
   window.muySidebar = {
