@@ -1522,12 +1522,31 @@ def model_candidates() -> list:
     for m in (st.session_state.get("working_model"), get_model_pref(), *DEFAULT_MODELS):
         if m and m not in out:
             out.append(m)
-    return out
+    return _usable(out)
 
 
 def _is_model_missing(exc: BaseException) -> bool:
     text = str(root_cause(exc))
     return "NOT_FOUND" in text or "no longer available" in text or ("404" in text and "model" in text.lower())
+
+
+def _is_quota_error(exc: BaseException) -> bool:
+    text = str(root_cause(exc))
+    return "RESOURCE_EXHAUSTED" in text or ("429" in text and "quota" in text.lower())
+
+
+def _should_skip_model(exc: BaseException, model: str) -> bool:
+    """النموذج غير متاح أو نفدت حصته (الحصة مستقلة لكل نموذج) ⇒ ننتقل للتالي ونتذكّر المستنفد في هذه الجلسة."""
+    if _is_quota_error(exc):
+        st.session_state.setdefault("exhausted_models", set()).add(model)
+        return True
+    return _is_model_missing(exc)
+
+
+def _usable(models: list) -> list:
+    dead = st.session_state.get("exhausted_models") or set()
+    alive = [m for m in models if m not in dead]
+    return alive or models
 
 
 def run_with_models(make_coro):
@@ -1540,7 +1559,7 @@ def run_with_models(make_coro):
             TIMINGS["model"] = model
             return result
         except Exception as exc:
-            if _is_model_missing(exc):
+            if _should_skip_model(exc, model):
                 last = exc
                 continue
             raise
@@ -1854,7 +1873,7 @@ def stream_gemini(api_key: str, contents, system_instruction: str, on_text=None)
         if m and m not in models:
             models.append(m)
     last = None
-    for model in models:
+    for model in _usable(models):
         cfg = {"system_instruction": system_instruction}
         if model.startswith("gemini-2"):
             cfg["temperature"] = 0.2
@@ -1877,7 +1896,7 @@ def stream_gemini(api_key: str, contents, system_instruction: str, on_text=None)
             TIMINGS["model"] = model
             return text
         except Exception as exc:
-            if not pieces and _is_model_missing(exc):
+            if not pieces and _should_skip_model(exc, model):
                 last = exc
                 continue
             raise
@@ -2461,6 +2480,8 @@ if st.session_state.app_mode == "cards":
                     st.session_state.last_result = raw_output
                 except Exception as e:
                     st.error(f"Error: {describe_error(e)}")
+                    if TIMINGS.get("fast_fail"):
+                        st.caption("↩ fast path failed: " + TIMINGS["fast_fail"])
 
     if st.session_state.last_result:
         parts = [p.strip() for p in st.session_state.last_result.split("===SPLIT===")]
