@@ -1132,6 +1132,9 @@ section[data-testid="stSidebar"] .stButton > button {
 /* القائمة المغلقة تختفي كلياً (لا تترك شريطاً) في كل الأحجام، وزرنا ☰ هو المفتاح الموحّد */
 section[data-testid="stSidebar"][aria-expanded="false"] {display: none !important;}
 [data-testid="stSidebarResizeHandle"], [data-testid="stSidebarResizer"] {display: none !important;}
+/* مقبض تغيير العرض (re-resizable يضع cursor: col-resize داخل style) */
+html.muy-sb-closed [style*="col-resize"], html.muy-sb-closed [data-testid*="esiz" i] {display: none !important; width: 0 !important; background: none !important;}
+@media (max-width: 768px) {[style*="col-resize"], [data-testid*="esiz" i] {display: none !important; width: 0 !important; background: none !important;}}
 .muy-hide-handle {display: none !important; width: 0 !important; min-width: 0 !important; border: 0 !important; background: none !important;}
 html.muy-has-toggle [data-testid="stExpandSidebarButton"],
 html.muy-has-toggle [data-testid="stSidebarCollapsedControl"],
@@ -1605,6 +1608,7 @@ SIDEBAR_BOOT_JS = r"""
   function sync() {
     var e = expanded();
     hideHandles(e);
+    if (e) { D.documentElement.classList.remove("muy-sb-closed"); } else { D.documentElement.classList.add("muy-sb-closed"); }
     var icon = e ? "✕" : "☰";
     if (toggle.textContent !== icon) { toggle.textContent = icon; }
     toggle.setAttribute("aria-pressed", e ? "true" : "false");
