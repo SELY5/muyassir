@@ -1131,6 +1131,8 @@ section[data-testid="stSidebar"] .stButton > button {
 .muy-toggle, .muy-backdrop {display: none;}
 /* القائمة المغلقة تختفي كلياً (لا تترك شريطاً) في كل الأحجام، وزرنا ☰ هو المفتاح الموحّد */
 section[data-testid="stSidebar"][aria-expanded="false"] {display: none !important;}
+[data-testid="stSidebarResizeHandle"], [data-testid="stSidebarResizer"] {display: none !important;}
+.muy-hide-handle {display: none !important; width: 0 !important; min-width: 0 !important; border: 0 !important; background: none !important;}
 html.muy-has-toggle [data-testid="stExpandSidebarButton"],
 html.muy-has-toggle [data-testid="stSidebarCollapsedControl"],
 html.muy-has-toggle [data-testid="collapsedControl"] {display: none !important;}
@@ -1584,8 +1586,25 @@ SIDEBAR_BOOT_JS = r"""
   toggle.addEventListener("click", function () { if (expanded()) { closeSidebar(); } else { openSidebar(); } });
   back.addEventListener("click", function () { closeSidebar(); });
   D.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && isMobile() && expanded()) { closeSidebar(); } });
+  function hideHandles(e) {
+    var s = sidebar();
+    if (!s || !s.parentElement) { return; }
+    var kids = s.parentElement.children;
+    for (var i = 0; i < kids.length; i++) {
+      var c = kids[i];
+      if (c === s) { continue; }
+      var isHandle = false;
+      try {
+        var tid = (c.getAttribute("data-testid") || "").toLowerCase();
+        isHandle = tid.indexOf("resiz") !== -1 || window.getComputedStyle(c).cursor === "col-resize" || c.getAttribute("role") === "separator";
+      } catch (err) {}
+      if (!isHandle) { continue; }
+      if (e) { c.classList.remove("muy-hide-handle"); } else { c.classList.add("muy-hide-handle"); }
+    }
+  }
   function sync() {
     var e = expanded();
+    hideHandles(e);
     var icon = e ? "✕" : "☰";
     if (toggle.textContent !== icon) { toggle.textContent = icon; }
     toggle.setAttribute("aria-pressed", e ? "true" : "false");
