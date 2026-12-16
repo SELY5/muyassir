@@ -1127,34 +1127,38 @@ section[data-testid="stSidebar"] .stButton > button {
     direction: ltr; display: inline-block;
 }
 
-/* ---------- القائمة الجانبية في الجوال: درج منزلق بزر ☰ ---------- */
+/* ---------- القائمة الجانبية: حالة مستقلة نتحكم بها بأنفسنا (html.muy-closed) ---------- */
 .muy-toggle, .muy-backdrop {display: none;}
-/* القائمة المغلقة تختفي كلياً (لا تترك شريطاً) في كل الأحجام، وزرنا ☰ هو المفتاح الموحّد */
-section[data-testid="stSidebar"][aria-expanded="false"] {display: none !important;}
-[data-testid="stSidebarResizeHandle"], [data-testid="stSidebarResizer"] {display: none !important;}
-/* مقبض تغيير العرض (re-resizable يضع cursor: col-resize داخل style) */
-html.muy-sb-closed [style*="col-resize"], html.muy-sb-closed [data-testid*="esiz" i] {display: none !important; width: 0 !important; background: none !important;}
-@media (max-width: 768px) {[style*="col-resize"], [data-testid*="esiz" i] {display: none !important; width: 0 !important; background: none !important;}}
-.muy-hide-handle {display: none !important; width: 0 !important; min-width: 0 !important; border: 0 !important; background: none !important;}
 html.muy-has-toggle [data-testid="stExpandSidebarButton"],
 html.muy-has-toggle [data-testid="stSidebarCollapsedControl"],
-html.muy-has-toggle [data-testid="collapsedControl"] {display: none !important;}
-/* كمبيوتر وآيباد: مقبض ☰ جانبي يظهر فقط حين تكون القائمة مغلقة */
-@media (min-width: 769px) {
-    .muy-toggle {
-        display: flex; align-items: center; justify-content: center;
-        position: fixed; top: 50%; transform: translateY(-50%); inset-inline-start: 8px;
-        width: 40px; height: 72px; padding: 0; border-radius: 14px;
-        border: 1.5px solid #E7C766; background: __PRIMARY_BG__; color: __ON_PRIMARY__;
-        font-family: 'Tajawal', sans-serif; font-size: 1.4rem; font-weight: 800; line-height: 1;
-        cursor: pointer; z-index: 1000003; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.55);
-    }
-    .muy-toggle:hover {filter: brightness(1.08);}
-    .muy-toggle.muy-open {display: none;}
+html.muy-has-toggle [data-testid="collapsedControl"],
+html.muy-has-toggle [data-testid="stSidebarCollapseButton"] {display: none !important;}
+[style*="col-resize"], [data-testid*="esiz" i] {display: none !important; width: 0 !important; background: none !important;}
+html.muy-has-toggle section[data-testid="stSidebar"] {transform: none !important; visibility: visible !important; margin: 0 !important;}
+html.muy-has-toggle.muy-closed section[data-testid="stSidebar"] {display: none !important;}
+html.muy-has-toggle .muy-toggle {
+    display: flex; align-items: center; justify-content: center;
+    position: fixed; top: 10px; inset-inline-start: 12px;
+    width: 46px; height: 46px; padding: 0; border-radius: 14px;
+    border: 1.5px solid #E7C766; background: __PRIMARY_BG__; color: __ON_PRIMARY__;
+    font-family: 'Tajawal', sans-serif; font-size: 1.45rem; font-weight: 800; line-height: 1;
+    cursor: pointer; z-index: 1000003; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.55);
+    -webkit-tap-highlight-color: transparent;
 }
+/* كمبيوتر وآيباد: مقبض جانبي عند الإغلاق، وزر ✕ داخل القائمة عند الفتح */
+@media (min-width: 769px) {
+    html.muy-has-toggle .muy-toggle {
+        top: 50%; transform: translateY(-50%); inset-inline-start: 8px; width: 40px; height: 72px; font-size: 1.4rem;
+    }
+    html.muy-has-toggle .muy-toggle:hover {filter: brightness(1.08);}
+    html.muy-has-toggle .muy-toggle.muy-open {
+        top: 12px; transform: none; width: 38px; height: 38px; font-size: 1.1rem;
+        inset-inline-start: calc(var(--muy-sbw, 336px) - 50px);
+    }
+}
+/* جوال: القائمة درج منزلق فوق المحتوى مع خلفية معتمة */
 @media (max-width: 768px) {
-
-    section[data-testid="stSidebar"] {
+    html.muy-has-toggle section[data-testid="stSidebar"] {
         position: fixed !important;
         top: 0 !important; bottom: 0 !important;
         height: 100vh !important; height: 100dvh !important;
@@ -1162,26 +1166,16 @@ html.muy-has-toggle [data-testid="collapsedControl"] {display: none !important;}
         z-index: 1000001 !important;
         left: auto !important; right: auto !important;
         inset-inline-start: 0 !important;
-        transform: none !important; margin: 0 !important;
         overflow-y: auto !important;
         box-shadow: 0 0 44px rgba(0, 0, 0, 0.38);
     }
-    .muy-toggle {
-        display: flex; align-items: center; justify-content: center;
-        position: fixed; top: 10px; inset-inline-start: 12px;
-        width: 46px; height: 46px; padding: 0; border-radius: 14px;
-        border: 1.5px solid #E7C766; background: __PRIMARY_BG__; color: __ON_PRIMARY__;
-        font-family: 'Tajawal', sans-serif; font-size: 1.45rem; font-weight: 800; line-height: 1;
-        cursor: pointer; z-index: 1000003; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.55);
-        -webkit-tap-highlight-color: transparent;
-    }
-    .muy-toggle.muy-open {inset-inline-start: calc(min(80vw, 320px) + 10px);}
-    .muy-backdrop {
+    html.muy-has-toggle .muy-toggle.muy-open {inset-inline-start: calc(min(80vw, 320px) + 10px);}
+    html.muy-has-toggle .muy-backdrop {
         display: block; position: fixed; inset: 0; z-index: 1000000;
         background: rgba(8, 20, 16, 0.55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
         opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
     }
-    .muy-backdrop.muy-show {opacity: 1; pointer-events: auto;}
+    html.muy-has-toggle .muy-backdrop.muy-show {opacity: 1; pointer-events: auto;}
 }
 
 /* ---------- جهاز لوحي (آيباد) ---------- */
@@ -1546,37 +1540,12 @@ def render_share(height: int):
 # ================= مساعد القائمة الجانبية للجوال (زر فتح/إغلاق + إغلاق تلقائي) =================
 SIDEBAR_BOOT_JS = r"""
 (function () {
-  if (window.muySidebar) { return; }
-  var D = document;
+  if (window.muySidebar && window.muySidebar.v === 2) { return; }
+  var D = document, H = D.documentElement;
   function isMobile() { return window.innerWidth <= 768; }
   function sidebar() { return D.querySelector('section[data-testid="stSidebar"]'); }
-  function expanded() {
-    var s = sidebar();
-    return !!s && s.getAttribute("aria-expanded") === "true";
-  }
-  function clickFirst(selectors) {
-    for (var i = 0; i < selectors.length; i++) {
-      var el = D.querySelector(selectors[i]);
-      if (el) { el.click(); return true; }
-    }
-    return false;
-  }
-  function openSidebar() {
-    clickFirst([
-      '[data-testid="stExpandSidebarButton"]',
-      '[data-testid="stSidebarCollapsedControl"] button',
-      '[data-testid="collapsedControl"] button',
-      '[data-testid="stSidebarCollapsedControl"]',
-      '[data-testid="collapsedControl"]'
-    ]);
-  }
-  function closeSidebar() {
-    clickFirst([
-      '[data-testid="stSidebarCollapseButton"] button',
-      '[data-testid="stSidebarCollapseButton"]',
-      '[data-testid="baseButton-header"]'
-    ]);
-  }
+  // الحالة لدينا نحن (كلاس على html) ولا نعتمد على آلية الإغلاق الداخلية في ستريمليت.
+  function isOpen() { return !H.classList.contains("muy-closed"); }
   var toggle = D.createElement("button");
   toggle.id = "muy-toggle";
   toggle.type = "button";
@@ -1586,52 +1555,38 @@ SIDEBAR_BOOT_JS = r"""
   back.className = "muy-backdrop";
   D.body.appendChild(back);
   D.body.appendChild(toggle);
-  toggle.addEventListener("click", function () { if (expanded()) { closeSidebar(); } else { openSidebar(); } });
-  back.addEventListener("click", function () { closeSidebar(); });
-  D.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && isMobile() && expanded()) { closeSidebar(); } });
-  function hideHandles(e) {
-    var s = sidebar();
-    if (!s || !s.parentElement) { return; }
-    var kids = s.parentElement.children;
-    for (var i = 0; i < kids.length; i++) {
-      var c = kids[i];
-      if (c === s) { continue; }
-      var isHandle = false;
-      try {
-        var tid = (c.getAttribute("data-testid") || "").toLowerCase();
-        isHandle = tid.indexOf("resiz") !== -1 || window.getComputedStyle(c).cursor === "col-resize" || c.getAttribute("role") === "separator";
-      } catch (err) {}
-      if (!isHandle) { continue; }
-      if (e) { c.classList.remove("muy-hide-handle"); } else { c.classList.add("muy-hide-handle"); }
-    }
-  }
   function sync() {
-    var e = expanded();
-    hideHandles(e);
-    if (e) { D.documentElement.classList.remove("muy-sb-closed"); } else { D.documentElement.classList.add("muy-sb-closed"); }
-    var icon = e ? "✕" : "☰";
+    var o = isOpen();
+    var icon = o ? "✕" : "☰";
     if (toggle.textContent !== icon) { toggle.textContent = icon; }
-    toggle.setAttribute("aria-pressed", e ? "true" : "false");
-    if (e) { toggle.classList.add("muy-open"); back.classList.add("muy-show"); }
+    if (o) { toggle.classList.add("muy-open"); back.classList.add("muy-show"); }
     else { toggle.classList.remove("muy-open"); back.classList.remove("muy-show"); }
-  }
-  // نراقب aria-expanded للقائمة الجانبية فقط، ونتجاهل أي تغيير يصدر عن عناصرنا حتى لا تتكوّن حلقة لا نهائية.
-  new MutationObserver(function (mutations) {
-    for (var i = 0; i < mutations.length; i++) {
-      var t = mutations[i].target;
-      if (t === toggle || t === back) { continue; }
-      sync();
-      return;
+    var s = sidebar();
+    if (o && s) {
+      var w = Math.round(s.getBoundingClientRect().width);
+      if (w > 0) { H.style.setProperty("--muy-sbw", w + "px"); }
     }
-  }).observe(D.body, { attributes: true, subtree: true, attributeFilter: ["aria-expanded"] });
+  }
+  function setOpen(v) {
+    if (v) { H.classList.remove("muy-closed"); } else { H.classList.add("muy-closed"); }
+    sync();
+    setTimeout(sync, 80);
+  }
+  toggle.addEventListener("click", function () { setOpen(!isOpen()); });
+  back.addEventListener("click", function () { setOpen(false); });
+  D.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && isMobile() && isOpen()) { setOpen(false); } });
   window.addEventListener("resize", sync);
-  D.documentElement.classList.add("muy-has-toggle");
+  H.classList.add("muy-has-toggle");
+  if (isMobile()) { H.classList.add("muy-closed"); }
   window.muySidebar = {
+    v: 2,
     setLabel: function (label) { toggle.setAttribute("aria-label", label); toggle.setAttribute("title", label); },
-    closeIfMobile: function () { if (isMobile() && expanded()) { closeSidebar(); } },
+    closeIfMobile: function () { if (isMobile() && isOpen()) { setOpen(false); } },
     sync: sync
   };
   sync();
+  setTimeout(sync, 300);
+  setTimeout(sync, 1200);
 })();
 """
 
