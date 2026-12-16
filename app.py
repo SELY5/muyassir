@@ -3,6 +3,7 @@ import concurrent.futures
 import json
 import os
 import re
+import time
 import urllib.parse
 import streamlit as st
 import streamlit.components.v1 as components
@@ -1429,6 +1430,44 @@ def run_async(coro):
     return asyncio.run(coro)
 
 
+def root_cause(exc: BaseException) -> BaseException:
+    """يفك غلاف ExceptionGroup (TaskGroup) ويرجع الخطأ الحقيقي في أعماقه."""
+    depth = 0
+    while getattr(exc, "exceptions", None) and depth < 12:
+        exc = exc.exceptions[0]
+        depth += 1
+    return exc
+
+
+def describe_error(exc: BaseException) -> str:
+    leaf = root_cause(exc)
+    msg = str(leaf).strip() or repr(leaf)
+    return f"{type(leaf).__name__}: {msg[:700]}"
+
+
+_TRANSIENT_NAMES = {
+    "ConnectError", "ConnectTimeout", "ReadTimeout", "WriteTimeout", "PoolTimeout", "ReadError",
+    "RemoteProtocolError", "TimeoutException", "ServerDisconnectedError", "ClosedResourceError",
+}
+
+
+def _is_transient(exc: BaseException) -> bool:
+    leaf = root_cause(exc)
+    text = str(leaf)
+    return type(leaf).__name__ in _TRANSIENT_NAMES or any(code in text for code in ("502", "503", "504"))
+
+
+def run_async_retry(coro_factory):
+    """يشغّل الاستدعاء، ويعيد المحاولة مرة واحدة فقط عند انقطاع اتصال عابر (مثل إيقاظ الخادم من السكون)."""
+    try:
+        return run_async(coro_factory())
+    except Exception as first_error:
+        if not _is_transient(first_error):
+            raise
+        time.sleep(3)
+        return run_async(coro_factory())
+
+
 async def query_tafsir_mcp_single(api_key: str, prompt: str, system_instruction: str) -> str:
     client = genai.Client(api_key=api_key)
     async with streamablehttp_client(TAFSIR_MCP_URL) as streams:
@@ -1497,7 +1536,7 @@ def fetch_structured_tafsir(api_key: str, query: str, tafsir_book: str, target_l
         f"Output language: {target_lang}.\n"
         "Strictly split the output into 5 parts separated by ===SPLIT===."
     )
-    return run_async(query_tafsir_mcp_single(api_key, user_prompt, system_instruction))
+    return run_async_retry(lambda: query_tafsir_mcp_single(api_key, user_prompt, system_instruction))
 
 
 def fetch_domain_chat_reply(api_key: str, messages: list, tafsir_book: str, target_lang: str) -> str:
@@ -1511,7 +1550,7 @@ def fetch_domain_chat_reply(api_key: str, messages: list, tafsir_book: str, targ
         f"- VERIFICATION: Always use the Tafsir MCP tools to verify verses and Tafsir sources (preferred source: {tafsir_book}).\n"
         "- PRONUNCIATION GUIDE: When asked how to pronounce a Quranic word or verse, show it with full Tashkeel and break down the pronunciation syllable-by-syllable with clear Tajweed notes."
     )
-    return run_async(query_tafsir_mcp_chat(api_key, messages, system_instruction))
+    return run_async_retry(lambda: query_tafsir_mcp_chat(api_key, messages, system_instruction))
 
 
 def render_audio_player(text_to_read: str, tts_lang: str, play_label: str, stop_label: str, dir_str: str):
@@ -2005,7 +2044,7 @@ if st.session_state.app_mode == "cards":
                     st.session_state.last_query = active_query
                     st.session_state.last_result = raw_output
                 except Exception as e:
-                    st.error(f"Error: {e}")
+                    st.error(f"Error: {describe_error(e)}")
 
     if st.session_state.last_result:
         parts = [p.strip() for p in st.session_state.last_result.split("===SPLIT===")]
@@ -2162,7 +2201,7 @@ else:
                         )
                         st.session_state.chat_history.append({"role": "assistant", "content": ai_reply})
                     except Exception as e:
-                        st.error(f"Error: {e}")
+                        st.error(f"Error: {describe_error(e)}")
 
 # ================= بطاقة مشاركة الموقع =================
 with st.container(key="sharecard"):
