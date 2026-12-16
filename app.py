@@ -1471,26 +1471,73 @@ def run_async_retry(coro_factory):
         return run_async(coro_factory())
 
 
-async def query_tafsir_mcp_single(api_key: str, prompt: str, system_instruction: str) -> str:
+# النماذج تتغير بسرعة عند Google، فنجرّب القائمة بالترتيب ونتذكّر أول نموذج يعمل.
+# يمكن فرض نموذج معيّن بوضع GEMINI_MODEL في secrets أو في متغيرات البيئة.
+DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"]
+
+
+def get_model_pref() -> str:
+    try:
+        if "GEMINI_MODEL" in st.secrets:
+            return str(st.secrets["GEMINI_MODEL"]).strip()
+    except Exception:
+        pass
+    return os.getenv("GEMINI_MODEL", "").strip()
+
+
+def model_candidates() -> list:
+    out = []
+    for m in (st.session_state.get("working_model"), get_model_pref(), *DEFAULT_MODELS):
+        if m and m not in out:
+            out.append(m)
+    return out
+
+
+def _is_model_missing(exc: BaseException) -> bool:
+    text = str(root_cause(exc))
+    return "NOT_FOUND" in text or "no longer available" in text or ("404" in text and "model" in text.lower())
+
+
+def run_with_models(make_coro):
+    """يجرّب النماذج بالترتيب؛ ينتقل للتالي فقط إذا كان النموذج غير متاح، وأي خطأ آخر يُرفع كما هو."""
+    last = None
+    for model in model_candidates():
+        try:
+            result = run_async_retry(lambda: make_coro(model))
+            st.session_state.working_model = model
+            return result
+        except Exception as exc:
+            if _is_model_missing(exc):
+                last = exc
+                continue
+            raise
+    raise last
+
+
+def _gen_config(model: str, system_instruction: str, session, temperature: float) -> dict:
+    # قاموس بدل كائن GenerateContentConfig: الكائن يُنسخ (pickle) وجلسة MCP الحيّة تحمل Future غير قابل للنسخ.
+    # عائلة Gemini 3 يُنصح فيها بدرجة الحرارة الافتراضية، فلا نضبطها إلا مع الإصدارات 2.x.
+    cfg = {"system_instruction": system_instruction, "tools": [session]}
+    if model.startswith("gemini-2"):
+        cfg["temperature"] = temperature
+    return cfg
+
+
+async def query_tafsir_mcp_single(api_key: str, prompt: str, system_instruction: str, model: str = "gemini-3.6-flash") -> str:
     client = genai.Client(api_key=api_key)
     async with streamablehttp_client(TAFSIR_MCP_URL) as streams:
         read_stream, write_stream = streams[0], streams[1]
         async with ClientSession(read_stream, write_stream) as session:
             await session.initialize()
             response = await client.aio.models.generate_content(
-                model="gemini-2.5-flash",
+                model=model,
                 contents=prompt,
-                # قاموس بدل كائن GenerateContentConfig: الكائن يُنسخ (pickle) وجلسة MCP الحيّة تحمل Future غير قابل للنسخ
-                config={
-                    "system_instruction": system_instruction,
-                    "tools": [session],
-                    "temperature": 0.2,
-                },
+                config=_gen_config(model, system_instruction, session, 0.2),
             )
             return response.text or "No matching result found."
 
 
-async def query_tafsir_mcp_chat(api_key: str, messages: list, system_instruction: str) -> str:
+async def query_tafsir_mcp_chat(api_key: str, messages: list, system_instruction: str, model: str = "gemini-3.6-flash") -> str:
     client = genai.Client(api_key=api_key)
     contents = []
     for msg in messages:
@@ -1507,14 +1554,9 @@ async def query_tafsir_mcp_chat(api_key: str, messages: list, system_instruction
         async with ClientSession(read_stream, write_stream) as session:
             await session.initialize()
             response = await client.aio.models.generate_content(
-                model="gemini-2.5-flash",
+                model=model,
                 contents=contents,
-                # قاموس بدل كائن GenerateContentConfig: الكائن يُنسخ (pickle) وجلسة MCP الحيّة تحمل Future غير قابل للنسخ
-                config={
-                    "system_instruction": system_instruction,
-                    "tools": [session],
-                    "temperature": 0.25,
-                },
+                config=_gen_config(model, system_instruction, session, 0.25),
             )
             return response.text or "Please rephrase your question."
 
@@ -1541,7 +1583,7 @@ def fetch_structured_tafsir(api_key: str, query: str, tafsir_book: str, target_l
         f"Output language: {target_lang}.\n"
         "Strictly split the output into 5 parts separated by ===SPLIT===."
     )
-    return run_async_retry(lambda: query_tafsir_mcp_single(api_key, user_prompt, system_instruction))
+    return run_with_models(lambda m: query_tafsir_mcp_single(api_key, user_prompt, system_instruction, m))
 
 
 def fetch_domain_chat_reply(api_key: str, messages: list, tafsir_book: str, target_lang: str) -> str:
@@ -1555,7 +1597,7 @@ def fetch_domain_chat_reply(api_key: str, messages: list, tafsir_book: str, targ
         f"- VERIFICATION: Always use the Tafsir MCP tools to verify verses and Tafsir sources (preferred source: {tafsir_book}).\n"
         "- PRONUNCIATION GUIDE: When asked how to pronounce a Quranic word or verse, show it with full Tashkeel and break down the pronunciation syllable-by-syllable with clear Tajweed notes."
     )
-    return run_async_retry(lambda: query_tafsir_mcp_chat(api_key, messages, system_instruction))
+    return run_with_models(lambda m: query_tafsir_mcp_chat(api_key, messages, system_instruction, m))
 
 
 def render_audio_player(text_to_read: str, tts_lang: str, play_label: str, stop_label: str, dir_str: str):
