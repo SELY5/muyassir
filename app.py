@@ -15,7 +15,7 @@ TAFSIR_MCP_URL = "https://mcp.tafsir.net/mcp"
 
 st.set_page_config(
     page_title="مُيَسِّر | منصة التفسير التفاعلي الذكي",
-    page_icon="🕌",
+    page_icon="logo.png",
     layout="wide",
     initial_sidebar_state="expanded",
 )
