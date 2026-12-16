@@ -794,6 +794,7 @@ def trigger_example(example_idx: int):
     st.session_state.sel_surah = surah_no - 1
     st.session_state.verse_in = f"{a}" if a == b else f"{a}-{b}"
     st.session_state.trigger_query = build_query(surah_no - 1, a, b, extra)
+    st.session_state.trigger_ref = (surah_no - 1, a, b, extra)
     st.session_state.close_sidebar = True
 
 
@@ -1536,6 +1537,7 @@ def run_with_models(make_coro):
         try:
             result = run_async_retry(lambda: make_coro(model))
             st.session_state.working_model = model
+            TIMINGS["model"] = model
             return result
         except Exception as exc:
             if _is_model_missing(exc):
@@ -1581,10 +1583,20 @@ def _record_model_time(seconds: float, response) -> None:
 
 
 def timing_caption() -> str:
-    if "model_time" not in TIMINGS:
+    parts = []
+    if "mcp_fetch" in TIMINGS:
+        parts.append(f"⚡ MCP {TIMINGS['mcp_fetch']}s · Gemini {TIMINGS.get('gen', '?')}s")
+    elif "direct" in TIMINGS:
+        parts.append(f"⚡ Gemini {TIMINGS['direct']}s (no tools)")
+    elif "model_time" in TIMINGS:
+        parts.append(f"⏱ MCP {TIMINGS.get('connect', 0)}s · Gemini {TIMINGS['model_time']}s · tools: {TIMINGS.get('tool_calls', 0)}")
+    if not parts:
         return ""
-    model = st.session_state.get("working_model", "")
-    return f"⏱ MCP {TIMINGS.get('connect', 0)}s · Gemini {TIMINGS['model_time']}s · tools: {TIMINGS.get('tool_calls', 0)} · {model}"
+    if TIMINGS.get("model"):
+        parts.append(TIMINGS["model"])
+    if TIMINGS.get("fast_fail"):
+        parts.append("↩ fast path failed: " + TIMINGS["fast_fail"])
+    return " · ".join(parts)
 
 
 async def query_tafsir_mcp_single(api_key: str, prompt: str, system_instruction: str, model: str = "gemini-3.6-flash") -> str:
@@ -1673,6 +1685,261 @@ def fetch_domain_chat_reply(api_key: str, messages: list, tafsir_book: str, targ
         "- PRONUNCIATION GUIDE: When asked how to pronounce a Quranic word or verse, show it with full Tashkeel and break down the pronunciation syllable-by-syllable with clear Tajweed notes."
     )
     return run_with_models(lambda m: query_tafsir_mcp_chat(api_key, messages, system_instruction, m))
+
+
+# ================= المسار السريع: جلب مباشر من خادم التفسير + ردّ واحد بلا أدوات =================
+# بدل أن يدخل Gemini في دورات متتابعة (اطلب أداة ← انتظر ← اطلب أخرى)، نجلب نحن الآية والتفسير مباشرة
+# في طلب متوازٍ، ثم نطلب من Gemini صياغة الرد مرة واحدة ببثّ مباشر. أي فشل يعيدنا تلقائياً للمسار القديم.
+TAFSIR_IDS = ["moyassar", "katheer", "saadi", "tabary", "baghawy"]
+FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"]
+
+
+class FastPathUnavailable(Exception):
+    pass
+
+
+def _schema_types(prop: dict) -> set:
+    kinds = set()
+    t = prop.get("type")
+    if isinstance(t, str):
+        kinds.add(t)
+    elif isinstance(t, list):
+        kinds.update(x for x in t if isinstance(x, str))
+    for alt in prop.get("anyOf") or []:
+        if isinstance(alt, dict):
+            kinds |= _schema_types(alt)
+    return kinds
+
+
+def _coerce(prop: dict, value):
+    kinds = _schema_types(prop)
+    if isinstance(value, list):
+        if "array" in kinds or not kinds:
+            return value
+        if "string" in kinds:
+            return value[0] if len(value) == 1 else ",".join(value)
+        return value[0]
+    if "integer" in kinds or "number" in kinds:
+        return int(value)
+    if "string" in kinds:
+        return str(value)
+    return value
+
+
+def build_tool_args(schema, surah: int, a: int, b: int, ids=None):
+    """يبني معاملات الأداة من مخططها الفعلي على الخادم. يرجع (args, مفتاح_الآية، خاصية_الآية، يدعم_المدى) أو None."""
+    props = (schema or {}).get("properties") or {}
+    required = set((schema or {}).get("required") or [])
+    args, ayah_key, ayah_prop, has_end, has_surah = {}, None, None, False, False
+    for name, prop in props.items():
+        prop = prop if isinstance(prop, dict) else {}
+        n = name.lower()
+        value = None
+        if any(k in n for k in ("surah", "sura", "chapter")):
+            value, has_surah = surah, True
+        elif ids is not None and any(k in n for k in ("tafsir", "tafseer", "source", "book")):
+            value = ids
+        elif n == "to" or any(k in n for k in ("end", "_to", "to_", "until", "last")):
+            value, has_end = b, True
+        elif n == "from" or any(k in n for k in ("start", "from", "first")):
+            value, ayah_key, ayah_prop = a, name, prop
+        elif any(k in n for k in ("ayah", "aya", "verse")):
+            value, ayah_key, ayah_prop = a, name, prop
+        if value is None:
+            continue
+        args[name] = _coerce(prop, value)
+    if not has_surah or ayah_key is None or (required - set(args)):
+        return None
+    return args, ayah_key, ayah_prop, has_end
+
+
+def _expand_calls(built, a: int, b: int) -> list:
+    args, ayah_key, ayah_prop, has_end = built
+    if has_end or a == b:
+        return [args]
+    calls = []
+    for v in range(a, b + 1):
+        c = dict(args)
+        c[ayah_key] = _coerce(ayah_prop or {}, v)
+        calls.append(c)
+    return calls
+
+
+async def collect_from_session(session, surah: int, a: int, b: int, ids: list) -> dict:
+    listed = await session.list_tools()
+    tools = {t.name: t for t in listed.tools}
+    needed = ("fetch_ayah", "fetch_tafsir")
+    for name in needed:
+        if name not in tools:
+            raise FastPathUnavailable(f"tool {name} not found")
+    jobs = []
+    for name, id_list in (("fetch_ayah", None), ("fetch_tafsir", ids), ("fetch_nuzool_reason", None)):
+        if name not in tools:
+            continue
+        built = build_tool_args(getattr(tools[name], "inputSchema", None), surah, a, b, id_list)
+        if built is None:
+            if name in needed:
+                props = list(((getattr(tools[name], "inputSchema", None) or {}).get("properties") or {}).keys())
+                raise FastPathUnavailable(f"cannot map arguments of {name}: {props}")
+            continue
+        for call_args in _expand_calls(built, a, b):
+            jobs.append((name, call_args))
+
+    async def run_one(name, call_args):
+        res = await session.call_tool(name, call_args)
+        if getattr(res, "isError", False):
+            raise FastPathUnavailable(f"{name} returned an error")
+        return "\n".join(c.text for c in (res.content or []) if getattr(c, "text", None))
+
+    results = await asyncio.gather(*[run_one(n, c) for n, c in jobs], return_exceptions=True)
+    collected = {}
+    for (name, _), res in zip(jobs, results):
+        if isinstance(res, BaseException):
+            if name in needed:
+                raise FastPathUnavailable(f"{name}: {describe_error(res)}")
+            continue
+        collected.setdefault(name, []).append(res)
+    texts = {k: "\n".join(v).strip() for k, v in collected.items()}
+    if len(texts.get("fetch_ayah", "")) < 5 or len(texts.get("fetch_tafsir", "")) < 20:
+        raise FastPathUnavailable("empty tool result")
+    return texts
+
+
+async def mcp_collect(surah: int, a: int, b: int, ids: list) -> dict:
+    async with streamablehttp_client(TAFSIR_MCP_URL) as streams:
+        async with ClientSession(streams[0], streams[1]) as session:
+            await session.initialize()
+            return await collect_from_session(session, surah, a, b, ids)
+
+
+def _cap(text: str, limit: int) -> str:
+    return text if len(text) <= limit else text[:limit] + " …"
+
+
+def build_fast_prompts(query_label: str, texts: dict, tafsir_book: str, target_lang: str, extra: str = ""):
+    system_instruction = (
+        "You are an expert Islamic scholar in Quranic sciences and authentic Tafsir. "
+        "The verse text and Tafsir passages in the user message were retrieved live from the Tafsir MCP server. "
+        "Treat them as the ONLY authority: quote the verse exactly as given (with full Arabic Tashkeel), base the explanation strictly on the provided Tafsir text, and never invent content.\n"
+        f"CRITICAL LANGUAGE RULE: Write all explanations, metadata, vocabulary definitions, and lessons in ({target_lang}), using clear, simple, well-structured language suitable for elderly readers.\n"
+        "Format your output into EXACTLY 5 parts separated ONLY by ===SPLIT=== with no extra text outside:\n"
+        "Part 1: The original Quranic verse(s) in Arabic with full Tashkeel ONLY (no decorative brackets).\n"
+        "===SPLIT===\n"
+        f"Part 2: Surah name, verse number, and Tafsir source name written in ({target_lang}).\n"
+        "===SPLIT===\n"
+        f"Part 3: Clear, accessible, and authentic Tafsir explanation written in ({target_lang}) in well-spaced paragraphs.\n"
+        "===SPLIT===\n"
+        f"Part 4: Key Quranic words (in Arabic) followed by their clear meanings in ({target_lang}) as bullet points.\n"
+        "===SPLIT===\n"
+        f"Part 5: Reasons for revelation (Asbab Al-Nuzul, only if present in the provided data) and practical spiritual lessons written in ({target_lang})."
+    )
+    nuzool = texts.get("fetch_nuzool_reason", "")
+    user_prompt = (
+        f"Request: {query_label}\n"
+        f"Preferred Tafsir source: {tafsir_book}.\n"
+        f"Output language: {target_lang}.{extra}\n\n"
+        f"=== VERSE TEXT (fetch_ayah) ===\n{_cap(texts['fetch_ayah'], 4000)}\n\n"
+        f"=== TAFSIR (fetch_tafsir) ===\n{_cap(texts['fetch_tafsir'], 16000)}\n\n"
+        + (f"=== ASBAB AL-NUZUL (fetch_nuzool_reason) ===\n{_cap(nuzool, 3000)}\n\n" if nuzool else "")
+        + "Strictly split the output into 5 parts separated by ===SPLIT===."
+    )
+    return system_instruction, user_prompt
+
+
+def stream_gemini(api_key: str, contents, system_instruction: str, on_text=None) -> str:
+    """بثّ مباشر (متزامن) من Gemini بلا أدوات. يجرّب النماذج بالترتيب ويتذكّر العامل منها."""
+    client = genai.Client(api_key=api_key)
+    models = []
+    for m in (st.session_state.get("fast_model"), get_model_pref(), *FAST_MODELS):
+        if m and m not in models:
+            models.append(m)
+    last = None
+    for model in models:
+        cfg = {"system_instruction": system_instruction}
+        if model.startswith("gemini-2"):
+            cfg["temperature"] = 0.2
+        else:
+            level = _thinking_config()
+            if level:
+                cfg["thinking_config"] = level
+        pieces = []
+        try:
+            for chunk in client.models.generate_content_stream(model=model, contents=contents, config=cfg):
+                piece = getattr(chunk, "text", None) or ""
+                if piece:
+                    pieces.append(piece)
+                    if on_text:
+                        on_text("".join(pieces))
+            text = "".join(pieces).strip()
+            if not text:
+                raise RuntimeError("Gemini returned an empty response")
+            st.session_state.fast_model = model
+            TIMINGS["model"] = model
+            return text
+        except Exception as exc:
+            if not pieces and _is_model_missing(exc):
+                last = exc
+                continue
+            raise
+    raise last
+
+
+def try_fast_tafsir(api_key: str, ref: tuple, book_idx: int, tafsir_book: str, target_lang: str, query_label: str, on_text=None):
+    """يرجع نص الرد، أو None إذا تعذّر الجلب المباشر (فيُستخدم المسار القديم)."""
+    idx, a, b, extra = ref
+    chosen = TAFSIR_IDS[book_idx] if 0 <= book_idx < len(TAFSIR_IDS) else None
+    ids = [chosen] if chosen else TAFSIR_IDS[:4]
+    t0 = time.perf_counter()
+    try:
+        texts = run_async_retry(lambda: mcp_collect(idx + 1, a, b, ids))
+    except Exception as exc:
+        TIMINGS["fast_fail"] = describe_error(exc)[:300]
+        return None
+    TIMINGS["mcp_fetch"] = round(time.perf_counter() - t0, 1)
+    system_instruction, user_prompt = build_fast_prompts(query_label, texts, tafsir_book, target_lang, extra)
+    t1 = time.perf_counter()
+    text = stream_gemini(api_key, user_prompt, system_instruction, on_text)
+    TIMINGS["gen"] = round(time.perf_counter() - t1, 1)
+    return text
+
+
+_CHAT_KEYWORDS = {
+    "سورة", "سوره", "آية", "اية", "آيات", "ايات", "ayah", "ayat", "verse", "verses", "surah", "surat", "sourate",
+    "verset", "versets", "sure", "ayet", "سورت", "آیت", "آیات", "﴿",
+}
+
+
+def chat_needs_tools(text: str) -> bool:
+    """تقدير سريع: هل السؤال يحتاج جلب آية أو تفسير من الخادم؟ التحية والأسئلة العامة لا تحتاج."""
+    t = normalize_digits(text)
+    if re.search(r"\d", t) or "﴿" in t:
+        return True
+    low = t.lower()
+    tokens = set(re.findall(r"[\w؀-ۿ']+", low))
+    if tokens & {k.lower() for k in _CHAT_KEYWORDS}:
+        return True
+    for ar_name, translit, _ in SURAHS:
+        if len(ar_name) < 3:
+            continue
+        variants = {ar_name, ar_name[2:] if ar_name.startswith("ال") else ar_name, translit.lower()}
+        if tokens & variants:
+            return True
+    return False
+
+
+def stream_direct_chat(api_key: str, messages: list, target_lang: str, on_text=None) -> str:
+    system_instruction = (
+        "You are an AI assistant strictly specialized in ONLY two domains: Quranic Tafsir & Sciences, and Quranic Pronunciation & Recitation (Tajweed).\n"
+        f"- RESPONSE LANGUAGE: Always reply in ({target_lang}) in a clear, patient, easy-to-read structure suitable for seniors and learners, keeping quoted Quranic words in fully vocalized Arabic script.\n"
+        f"- DOMAIN BOUNDARY: If the user asks about anything unrelated to Quranic Tafsir or Quranic pronunciation/Tajweed, politely decline in ({target_lang}) and remind them you only assist with Quran Tafsir and pronunciation.\n"
+        "- Do NOT quote verses or Tafsir passages from memory in this reply. If the user needs a specific verse or its Tafsir, ask them for the Surah name and verse number so it can be looked up and verified.\n"
+        "- Greetings and thanks: reply warmly and briefly."
+    )
+    contents = []
+    for msg in messages:
+        role = "user" if msg["role"] == "user" else "model"
+        contents.append(types.Content(role=role, parts=[types.Part.from_text(text=msg["content"])]))
+    return stream_gemini(api_key, contents, system_instruction, on_text)
 
 
 def render_audio_player(text_to_read: str, tts_lang: str, play_label: str, stop_label: str, dir_str: str):
@@ -2143,11 +2410,13 @@ if st.session_state.app_mode == "cards":
                                 )
 
     active_query = ""
+    active_ref = None
     if search_btn:
         _idx = int(st.session_state.sel_surah)
         _status, _a, _b = parse_verse_input(st.session_state.verse_in, SURAHS[_idx][2])
         if _status == "ok":
             active_query = build_query(_idx, _a, _b)
+            active_ref = (_idx, _a, _b, "")
         elif _status == "range":
             st.warning(T["err_range"].format(n=SURAHS[_idx][2]))
         elif _status == "many":
@@ -2159,6 +2428,7 @@ if st.session_state.app_mode == "cards":
     elif st.session_state.trigger_query:
         active_query = st.session_state.trigger_query
         st.session_state.trigger_query = ""
+        active_ref = st.session_state.pop("trigger_ref", None)
 
     if active_query:
         if not api_key:
@@ -2171,9 +2441,20 @@ if st.session_state.app_mode == "cards":
                     if _ck in _cache:
                         raw_output = _cache[_ck]
                     else:
-                        raw_output = fetch_structured_tafsir(
-                            api_key, active_query, tafsir_choice, T["ai_lang_name"]
-                        )
+                        TIMINGS.clear()
+                        raw_output = None
+                        if active_ref:
+                            _book_idx = T["books"].index(tafsir_choice) if tafsir_choice in T["books"] else 0
+                            _box = st.empty()
+                            raw_output = try_fast_tafsir(
+                                api_key, active_ref, _book_idx, tafsir_choice, T["ai_lang_name"], active_query,
+                                lambda txt: _box.markdown(txt.replace("===SPLIT===", "\n\n---\n\n")),
+                            )
+                            _box.empty()
+                        if raw_output is None:
+                            raw_output = fetch_structured_tafsir(
+                                api_key, active_query, tafsir_choice, T["ai_lang_name"]
+                            )
                         _cache[_ck] = raw_output
                         st.session_state.last_timing = timing_caption()
                     st.session_state.last_query = active_query
@@ -2329,9 +2610,19 @@ else:
                 with st.spinner(T["spinner_chat"]):
                     try:
                         recent_messages = st.session_state.chat_history[-10:]
-                        ai_reply = fetch_domain_chat_reply(
-                            api_key, recent_messages, tafsir_choice, T["ai_lang_name"]
-                        )
+                        TIMINGS.clear()
+                        if chat_needs_tools(incoming_prompt):
+                            ai_reply = fetch_domain_chat_reply(
+                                api_key, recent_messages, tafsir_choice, T["ai_lang_name"]
+                            )
+                        else:
+                            _cbox = st.empty()
+                            _t0 = time.perf_counter()
+                            ai_reply = stream_direct_chat(
+                                api_key, recent_messages, T["ai_lang_name"], lambda txt: _cbox.markdown(txt)
+                            )
+                            _cbox.empty()
+                            TIMINGS["direct"] = round(time.perf_counter() - _t0, 1)
                         st.markdown(ai_reply)
                         if timing_caption():
                             st.caption(timing_caption())
