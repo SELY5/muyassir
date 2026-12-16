@@ -21,6 +21,7 @@ except ImportError:
 load_dotenv()
 
 TAFSIR_MCP_URL = "https://mcp.tafsir.net/mcp"
+TIMINGS = {}   # يُملأ أثناء الطلب ويُعرض للمستخدم لتشخيص البطء
 
 page_icon = "logo.png" if os.path.exists("logo.png") else "🕌"
 
@@ -1118,6 +1119,10 @@ html {color-scheme: __COLOR_SCHEME__;}
     -webkit-text-fill-color: __TEXT__ !important; caret-color: __TEXT__;
 }
 .stApp input::placeholder, .stApp textarea::placeholder {color: __MUTED__ !important; -webkit-text-fill-color: __MUTED__ !important; opacity: 0.85;}
+[data-baseweb="select"], [data-baseweb="select"] *:not(svg):not(path), [data-baseweb="input"] *, [data-baseweb="base-input"] * {
+    background-color: __INPUT_BG__ !important; color: __TEXT__ !important; -webkit-text-fill-color: __TEXT__ !important;
+}
+section[data-testid="stSidebar"] [data-baseweb="select"] > div {border: __BW__ solid __BORDER__ !important; border-radius: 16px !important;}
 [data-baseweb="select"] svg {fill: __TEXT__ !important;}
 [data-baseweb="popover"] > div, [data-baseweb="popover"] [data-baseweb="menu"] {background-color: __CARD__ !important;}
 [data-baseweb="popover"] li, [data-baseweb="popover"] [role="option"] {background-color: transparent !important; color: __TEXT__ !important;}
@@ -1533,13 +1538,12 @@ def run_with_models(make_coro):
 
 
 def _thinking_config():
-    """تفكير أخفّ لتسريع الرد (مستوى low)، ويُفعَّل فقط إن كانت نسخة المكتبة تدعمه حتى لا تفشل النسخ الأقدم."""
+    """تفكير أخفّ لتسريع الرد (مستوى low)، ويُفعَّل فقط إن كانت نسخة المكتبة تقبله حتى لا تفشل النسخ الأقدم."""
     try:
-        if "thinking_level" in getattr(types.ThinkingConfig, "model_fields", {}):
-            return {"thinking_level": "low"}
+        types.ThinkingConfig(thinking_level="LOW")   # تحقق محلي فقط
+        return {"thinking_level": "LOW"}
     except Exception:
-        pass
-    return None
+        return None
 
 
 def _gen_config(model: str, system_instruction: str, session, temperature: float) -> dict:
@@ -1555,17 +1559,41 @@ def _gen_config(model: str, system_instruction: str, session, temperature: float
     return cfg
 
 
+def _record_model_time(seconds: float, response) -> None:
+    TIMINGS["model_time"] = round(seconds, 1)
+    calls = 0
+    try:
+        for content in getattr(response, "automatic_function_calling_history", None) or []:
+            for part in getattr(content, "parts", None) or []:
+                if getattr(part, "function_call", None):
+                    calls += 1
+    except Exception:
+        pass
+    TIMINGS["tool_calls"] = calls
+
+
+def timing_caption() -> str:
+    if "model_time" not in TIMINGS:
+        return ""
+    model = st.session_state.get("working_model", "")
+    return f"⏱ MCP {TIMINGS.get('connect', 0)}s · Gemini {TIMINGS['model_time']}s · tools: {TIMINGS.get('tool_calls', 0)} · {model}"
+
+
 async def query_tafsir_mcp_single(api_key: str, prompt: str, system_instruction: str, model: str = "gemini-3.6-flash") -> str:
     client = genai.Client(api_key=api_key)
     async with streamablehttp_client(TAFSIR_MCP_URL) as streams:
         read_stream, write_stream = streams[0], streams[1]
         async with ClientSession(read_stream, write_stream) as session:
+            _t0 = time.perf_counter()
             await session.initialize()
+            TIMINGS["connect"] = round(time.perf_counter() - _t0, 1)
+            _t1 = time.perf_counter()
             response = await client.aio.models.generate_content(
                 model=model,
                 contents=prompt,
                 config=_gen_config(model, system_instruction, session, 0.2),
             )
+            _record_model_time(time.perf_counter() - _t1, response)
             return response.text or "No matching result found."
 
 
@@ -1584,12 +1612,16 @@ async def query_tafsir_mcp_chat(api_key: str, messages: list, system_instruction
     async with streamablehttp_client(TAFSIR_MCP_URL) as streams:
         read_stream, write_stream = streams[0], streams[1]
         async with ClientSession(read_stream, write_stream) as session:
+            _t0 = time.perf_counter()
             await session.initialize()
+            TIMINGS["connect"] = round(time.perf_counter() - _t0, 1)
+            _t1 = time.perf_counter()
             response = await client.aio.models.generate_content(
                 model=model,
                 contents=contents,
                 config=_gen_config(model, system_instruction, session, 0.25),
             )
+            _record_model_time(time.perf_counter() - _t1, response)
             return response.text or "Please rephrase your question."
 
 
@@ -1628,7 +1660,8 @@ def fetch_domain_chat_reply(api_key: str, messages: list, tafsir_book: str, targ
         "STRICT RULES:\n"
         f"- RESPONSE LANGUAGE: Always reply in ({target_lang}) in a clear, patient, easy-to-read structure suitable for seniors and learners, while keeping quoted Quranic words in fully vocalized Arabic script.\n"
         f"- DOMAIN BOUNDARY: If the user asks about anything unrelated to Quranic Tafsir or Quranic pronunciation/Tajweed, politely decline in ({target_lang}) and remind them you only assist with Quran Tafsir and pronunciation.\n"
-        f"- VERIFICATION: Always use the Tafsir MCP tools to verify verses and Tafsir sources (preferred source: {tafsir_book}).\n"
+        f"- VERIFICATION: Use the Tafsir MCP tools (preferred source: {tafsir_book}) ONLY when the answer needs a quoted verse, Tafsir text, or word analysis. "
+        "For greetings, thanks, and general questions answer directly WITHOUT calling any tool. When you do need tools, make all the calls in ONE parallel batch.\n"
         "- PRONUNCIATION GUIDE: When asked how to pronounce a Quranic word or verse, show it with full Tashkeel and break down the pronunciation syllable-by-syllable with clear Tajweed notes."
     )
     return run_with_models(lambda m: query_tafsir_mcp_chat(api_key, messages, system_instruction, m))
@@ -2134,6 +2167,7 @@ if st.session_state.app_mode == "cards":
                             api_key, active_query, tafsir_choice, T["ai_lang_name"]
                         )
                         _cache[_ck] = raw_output
+                        st.session_state.last_timing = timing_caption()
                     st.session_state.last_query = active_query
                     st.session_state.last_result = raw_output
                 except Exception as e:
@@ -2176,6 +2210,8 @@ if st.session_state.app_mode == "cards":
             "</div>"
         )
         st.markdown(banner_html, unsafe_allow_html=True)
+        if st.session_state.get("last_timing"):
+            st.caption(st.session_state.last_timing)
 
         # قارئ صوتي + أزرار التحميل والانتقال للشات
         with st.container(key="actions"):
@@ -2289,6 +2325,8 @@ else:
                             api_key, recent_messages, tafsir_choice, T["ai_lang_name"]
                         )
                         st.markdown(ai_reply)
+                        if timing_caption():
+                            st.caption(timing_caption())
                         render_audio_player(
                             ai_reply, T["tts_lang"], T["play_audio"], T["stop_audio"], dir_attr
                         )
