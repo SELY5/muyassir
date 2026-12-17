@@ -8,6 +8,7 @@ import os
 import re
 import time
 import urllib.parse
+import urllib.request
 import streamlit as st
 import streamlit.components.v1 as components
 from dotenv import load_dotenv
@@ -124,6 +125,8 @@ LANGUAGES = {
         "listen_label": "🔊 الاستماع الصوتي للتفسير (مناسب لكبار السن وضعاف البصر):",
         "play_audio": "▶️ استمع للتفسير",
         "stop_audio": "⏹️ إيقاف الصوت",
+        "recite_label": "🎙️ تلاوة الآية بصوت الشيخ محمد أيوب",
+        "recite_fail": "تعذّر تحميل التلاوة حالياً، حاول مرة أخرى.",
         "feat1_t": "📚 مصادر تفسير معتمدة",
         "feat1_d": "يستمد التطبيق إجاباته مباشرة من أمهات كتب التفسير الموثوقة عبر بروتوكول Tafsir MCP دون أي اجتهاد غير موثق.",
         "feat2_t": "👁️ تصميم مريح للنظر",
@@ -224,6 +227,8 @@ LANGUAGES = {
         "listen_label": "🔊 Audio Read-Aloud (For Seniors & Low Vision):",
         "play_audio": "▶️ Listen to Tafsir",
         "stop_audio": "⏹️ Stop Audio",
+        "recite_label": "🎙️ Verse recitation by Sheikh Muhammad Ayyoub",
+        "recite_fail": "Could not load the recitation right now. Please try again.",
         "feat1_t": "📚 Verified Tafsir Sources",
         "feat1_d": "Retrieves explanations directly from classical authentic Tafsir books via Tafsir MCP without hallucination.",
         "feat2_t": "👁️ Vision-Friendly Interface",
@@ -324,6 +329,8 @@ LANGUAGES = {
         "listen_label": "🔊 آڈیو سماعت (بزرگوں اور کمزور بصارت کے لیے):",
         "play_audio": "▶️ تفسیر سنیں",
         "stop_audio": "⏹️ آواز بند کریں",
+        "recite_label": "🎙️ شیخ محمد ایوب کی تلاوت",
+        "recite_fail": "تلاوت ابھی لوڈ نہیں ہو سکی، دوبارہ کوشش کریں۔",
         "feat1_t": "📚 مستند تفسیری مصادر",
         "feat1_d": "Tafsir MCP پروٹوکول کے ذریعے براہ راست معتبر کتبِ تفسیر سے مستند معلومات فراہم کرتا ہے۔",
         "feat2_t": "👁️ آنکھوں کے لیے آرام دہ ڈیزائن",
@@ -424,6 +431,8 @@ LANGUAGES = {
         "listen_label": "🔊 Lecture Audio (Pour Seniors & Malvoyants) :",
         "play_audio": "▶️ Écouter le Tafsir",
         "stop_audio": "⏹️ Arrêter",
+        "recite_label": "🎙️ Récitation du verset par Cheikh Muhammad Ayyoub",
+        "recite_fail": "Impossible de charger la récitation pour le moment. Réessayez.",
         "feat1_t": "📚 Sources Authentiques",
         "feat1_d": "Explications tirées directement des ouvrages classiques reconnus via Tafsir MCP.",
         "feat2_t": "👁️ Confort Visuel",
@@ -524,6 +533,8 @@ LANGUAGES = {
         "listen_label": "🔊 Sesli Dinleme (Yaşlılar ve Görme Zorluğu İçin):",
         "play_audio": "▶️ Tefsiri Dinle",
         "stop_audio": "⏹️ Durdur",
+        "recite_label": "🎙️ Şeyh Muhammed Eyyub'dan âyet tilaveti",
+        "recite_fail": "Tilavet şu anda yüklenemedi, lütfen tekrar deneyin.",
         "feat1_t": "📚 Güvenilir Kaynaklar",
         "feat1_d": "Tafsir MCP protokolü ile doğrudan klasik tefsir eserlerinden bilgi sunar.",
         "feat2_t": "👁️ Göz Dostu Tasarım",
@@ -624,6 +635,8 @@ LANGUAGES = {
         "listen_label": "🔊 Dengarkan Tafsir (Untuk Lansia & Gangguan Penglihatan):",
         "play_audio": "▶️ Putar Suara",
         "stop_audio": "⏹️ Hentikan",
+        "recite_label": "🎙️ Tilawah ayat oleh Syekh Muhammad Ayyub",
+        "recite_fail": "Tilawah belum dapat dimuat, silakan coba lagi.",
         "feat1_t": "📚 Sumber Tafsir Tepercaya",
         "feat1_d": "Mengambil penjelasan langsung dari kitab tafsir klasik melalui protokol Tafsir MCP.",
         "feat2_t": "👁️ Ramah Penglihatan & Lansia",
@@ -1483,6 +1496,42 @@ def get_app_url() -> str:
     return os.getenv("APP_URL", "").strip()
 
 
+EVERYAYAH_BASE = "https://everyayah.com/data/Muhammad_Ayyoub_128kbps/"
+
+
+def ayah_mp3_url(surah_no: int, ayah: int) -> str:
+    """رابط ملف تلاوة آية واحدة (الشيخ محمد أيوب) بصيغة 3 أرقام لكل من السورة والآية، مثل 002255.mp3"""
+    return f"{EVERYAYAH_BASE}{int(surah_no):03d}{int(ayah):03d}.mp3"
+
+
+@st.cache_data(show_spinner=False, ttl=60 * 60 * 24, max_entries=300)
+def fetch_ayah_mp3(surah_no: int, ayah: int) -> bytes:
+    """يجلب ملف MP3 للآية ويحفظه في ذاكرة التخزين المؤقت؛ أي فشل يرفع استثناءً فلا يُخزَّن."""
+    req = urllib.request.Request(ayah_mp3_url(surah_no, ayah), headers={"User-Agent": "Muyassir/1.0"})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = resp.read()
+    if not data or len(data) < 1000:
+        raise ValueError("empty recitation file")
+    return data
+
+
+def render_recitation_player(ref, label: str, fail_label: str):
+    """مشغّل تلاوة الآية أو المدى (surah_no, a, b)؛ الآيات المتعددة تُدمج بالتتابع في ملف واحد."""
+    if not ref:
+        return
+    surah_no, a, b = ref
+    st.markdown(f"**{label}**")
+    try:
+        with st.spinner("…"):
+            audio = b"".join(fetch_ayah_mp3(surah_no, n) for n in range(a, b + 1))
+        st.audio(audio, format="audio/mp3")
+    except Exception:
+        if a == b:
+            st.audio(ayah_mp3_url(surah_no, a), format="audio/mp3")  # احتياطي: المتصفح يجلب الملف مباشرة
+        else:
+            st.caption(fail_label)
+
+
 SPLIT_RE = re.compile(r"\s*=+\s*SPLIT\s*=+\s*", re.IGNORECASE)
 
 
@@ -2067,7 +2116,7 @@ def _get_cached_tts_audio(clean_text: str, tts_lang: str) -> bytes | None:
 
 
 def render_audio_player(text_to_read: str, tts_lang: str, play_label: str, stop_label: str, dir_str: str):
-    clean_text = re.sub(r"[#*`_﴿﴾]", "", text_to_read or "").strip()[:4000]
+    clean_text = re.sub(r"[#*`_﴿﴾]", "", text_to_read or "").strip()[:2500]
     if not clean_text:
         return
 
@@ -2594,6 +2643,8 @@ if st.session_state.app_mode == "cards":
                         st.session_state.last_timing = timing_caption()
                     st.session_state.last_query = active_query
                     st.session_state.last_result = raw_output
+                    if active_ref:
+                        st.session_state["last_verse_ref"] = (int(active_ref[0]) + 1, int(active_ref[1]), int(active_ref[2]))
                 except Exception as e:
                     st.error(f"Error: {describe_error(e)}")
                     if TIMINGS.get("fast_fail"):
@@ -2646,6 +2697,9 @@ if st.session_state.app_mode == "cards":
                 st.markdown(f"**{T['listen_label']}**")
                 render_audio_player(
                     tafsir_body, T["tts_lang"], T["play_audio"], T["stop_audio"], dir_attr
+                )
+                render_recitation_player(
+                    st.session_state.get("last_verse_ref"), T["recite_label"], T["recite_fail"]
                 )
             with act2:
                 st.markdown("<div style='height:26px;'></div>", unsafe_allow_html=True)
