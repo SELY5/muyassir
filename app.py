@@ -2791,7 +2791,16 @@ if st.session_state.app_mode == "cards":
                     if not _raw:
                         continue
                     _metas, _texts = readable_source(_raw)
-                    st.caption(f"`{_name}`" + (" · " + " · ".join(_metas[:6]) if _metas else ""))
+                    st.caption(f"`{_name}`")
+                    if _metas:
+                        _lines = []
+                        for _m in _metas[:8]:
+                            _k, _sep, _v = _m.partition(": ")
+                            _lines.append(f"<bdi>{html.escape(_k)}</bdi>: <bdi>{html.escape(_v)}</bdi>" if _sep else f"<bdi>{html.escape(_m)}</bdi>")
+                        st.markdown(
+                            '<div dir="rtl" style="font-size:0.85rem; opacity:0.75; line-height:1.9;">' + "<br>".join(_lines) + "</div>",
+                            unsafe_allow_html=True,
+                        )
                     for _t in _texts:
                         st.markdown(
                             '<div dir="rtl" style="white-space:pre-wrap; line-height:2.1; margin-bottom:0.6rem;">'
