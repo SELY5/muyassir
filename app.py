@@ -1551,6 +1551,38 @@ def render_recitation_player(ref, label: str, fail_label: str):
             st.caption(fail_label)
 
 
+def readable_source(raw: str):
+    """يحوّل ردّ أداة MCP (غالباً JSON) إلى (بيانات وصفية قصيرة، نصوص كاملة) للعرض، بدون أي تغيير في الحروف.
+    تُحذف الحقول التقنية (التي تبدأ بـ _ وتعليمات العرض الموجهة للنموذج) والنسخ المكررة."""
+    try:
+        data = json.loads(raw)
+    except Exception:
+        return [], [raw.strip()] if raw and raw.strip() else []
+    metas, texts, seen = [], [], set()
+
+    def walk(node, key=""):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if str(k).startswith("_"):
+                    continue
+                walk(v, str(k))
+        elif isinstance(node, list):
+            for v in node:
+                walk(v, key)
+        elif isinstance(node, str):
+            val = node.strip()
+            if not val or val in seen:
+                return
+            seen.add(val)
+            if len(val) <= 60:
+                metas.append(f"{key}: {val}" if key else val)
+            else:
+                texts.append(val)
+
+    walk(data)
+    return metas, texts
+
+
 SPLIT_RE = re.compile(r"\s*=+\s*SPLIT\s*=+\s*", re.IGNORECASE)
 
 
@@ -2756,10 +2788,14 @@ if st.session_state.app_mode == "cards":
                 st.caption(f'{T["src_book"]} {tafsir_choice} · Tafsir MCP (mcp.tafsir.net)')
                 for _name in ("fetch_ayah", "fetch_tafsir", "fetch_nuzool_reason"):
                     _raw = _src.get(_name)
-                    if _raw:
-                        st.caption(f"`{_name}`")
+                    if not _raw:
+                        continue
+                    _metas, _texts = readable_source(_raw)
+                    st.caption(f"`{_name}`" + (" · " + " · ".join(_metas[:6]) if _metas else ""))
+                    for _t in _texts:
                         st.markdown(
-                            '<div dir="rtl" style="white-space:pre-wrap; line-height:2;">' + html.escape(_raw) + "</div>",
+                            '<div dir="rtl" style="white-space:pre-wrap; line-height:2.1; margin-bottom:0.6rem;">'
+                            + html.escape(_t) + "</div>",
                             unsafe_allow_html=True,
                         )
         st.info(T["ai_label"])
