@@ -2,6 +2,7 @@ import asyncio
 import base64
 import concurrent.futures
 import hashlib
+import html
 import io
 import json
 import os
@@ -125,6 +126,9 @@ LANGUAGES = {
         "listen_label": "🔊 الاستماع الصوتي للتفسير (مناسب لكبار السن وضعاف البصر):",
         "play_audio": "▶️ استمع للتفسير",
         "stop_audio": "⏹️ إيقاف الصوت",
+        "src_title": "📜 النص الأصلي كما رجع من خادم Tafsir MCP (دون تعديل)",
+        "src_book": "المصدر المختار:",
+        "ai_label": "🤖 الشرح والمفردات والفوائد أدناه كتبها الذكاء الاصطناعي اعتماداً على النص المسترجع؛ هي شرح وليست تفسيراً ولا فتوى. النص الأصلي موجود في الصندوق أعلاه.",
         "recite_label": "🎙️ تلاوة الآية بصوت الشيخ محمد أيوب",
         "recite_fail": "تعذّر تحميل التلاوة حالياً، حاول مرة أخرى.",
         "feat1_t": "📚 مصادر تفسير معتمدة",
@@ -227,6 +231,9 @@ LANGUAGES = {
         "listen_label": "🔊 Audio Read-Aloud (For Seniors & Low Vision):",
         "play_audio": "▶️ Listen to Tafsir",
         "stop_audio": "⏹️ Stop Audio",
+        "src_title": "📜 Original text exactly as returned by the Tafsir MCP server (unaltered)",
+        "src_book": "Selected source:",
+        "ai_label": "🤖 The explanation, vocabulary and lessons below were written by AI from the retrieved text. They are an explanation, not tafsir and not a fatwa. The original text is in the box above.",
         "recite_label": "🎙️ Verse recitation by Sheikh Muhammad Ayyoub",
         "recite_fail": "Could not load the recitation right now. Please try again.",
         "feat1_t": "📚 Verified Tafsir Sources",
@@ -329,6 +336,9 @@ LANGUAGES = {
         "listen_label": "🔊 آڈیو سماعت (بزرگوں اور کمزور بصارت کے لیے):",
         "play_audio": "▶️ تفسیر سنیں",
         "stop_audio": "⏹️ آواز بند کریں",
+        "src_title": "📜 Tafsir MCP سرور سے آیا ہوا اصل متن (بغیر تبدیلی)",
+        "src_book": "منتخب ماخذ:",
+        "ai_label": "🤖 نیچے کی وضاحت، الفاظ اور فوائد مصنوعی ذہانت نے حاصل شدہ متن کی بنیاد پر لکھے ہیں؛ یہ وضاحت ہے، تفسیر یا فتویٰ نہیں۔ اصل متن اوپر والے خانے میں ہے۔",
         "recite_label": "🎙️ شیخ محمد ایوب کی تلاوت",
         "recite_fail": "تلاوت ابھی لوڈ نہیں ہو سکی، دوبارہ کوشش کریں۔",
         "feat1_t": "📚 مستند تفسیری مصادر",
@@ -431,6 +441,9 @@ LANGUAGES = {
         "listen_label": "🔊 Lecture Audio (Pour Seniors & Malvoyants) :",
         "play_audio": "▶️ Écouter le Tafsir",
         "stop_audio": "⏹️ Arrêter",
+        "src_title": "📜 Texte original tel que renvoyé par le serveur Tafsir MCP (non modifié)",
+        "src_book": "Source choisie :",
+        "ai_label": "🤖 L'explication, le vocabulaire et les leçons ci-dessous ont été écrits par l'IA à partir du texte récupéré. Ce n'est ni un tafsir ni une fatwa. Le texte original est dans le cadre ci-dessus.",
         "recite_label": "🎙️ Récitation du verset par Cheikh Muhammad Ayyoub",
         "recite_fail": "Impossible de charger la récitation pour le moment. Réessayez.",
         "feat1_t": "📚 Sources Authentiques",
@@ -533,6 +546,9 @@ LANGUAGES = {
         "listen_label": "🔊 Sesli Dinleme (Yaşlılar ve Görme Zorluğu İçin):",
         "play_audio": "▶️ Tefsiri Dinle",
         "stop_audio": "⏹️ Durdur",
+        "src_title": "📜 Tafsir MCP sunucusundan gelen özgün metin (değiştirilmemiş)",
+        "src_book": "Seçilen kaynak:",
+        "ai_label": "🤖 Aşağıdaki açıklama, kelimeler ve dersler, alınan metne dayanarak yapay zekâ tarafından yazıldı. Bu bir açıklamadır; tefsir ya da fetva değildir. Özgün metin yukarıdaki kutudadır.",
         "recite_label": "🎙️ Şeyh Muhammed Eyyub'dan âyet tilaveti",
         "recite_fail": "Tilavet şu anda yüklenemedi, lütfen tekrar deneyin.",
         "feat1_t": "📚 Güvenilir Kaynaklar",
@@ -635,6 +651,9 @@ LANGUAGES = {
         "listen_label": "🔊 Dengarkan Tafsir (Untuk Lansia & Gangguan Penglihatan):",
         "play_audio": "▶️ Putar Suara",
         "stop_audio": "⏹️ Hentikan",
+        "src_title": "📜 Teks asli persis seperti dikembalikan server Tafsir MCP (tanpa diubah)",
+        "src_book": "Sumber terpilih:",
+        "ai_label": "🤖 Penjelasan, kosakata, dan pelajaran di bawah ditulis oleh AI berdasarkan teks yang diambil. Ini penjelasan, bukan tafsir dan bukan fatwa. Teks asli ada di kotak di atas.",
         "recite_label": "🎙️ Tilawah ayat oleh Syekh Muhammad Ayyub",
         "recite_fail": "Tilawah belum dapat dimuat, silakan coba lagi.",
         "feat1_t": "📚 Sumber Tafsir Tepercaya",
@@ -1777,6 +1796,7 @@ def fetch_structured_tafsir(api_key: str, query: str, tafsir_book: str, target_l
         f"Part 4: Key Quranic words (in Arabic) followed by their clear meanings in ({target_lang}) as bullet points.\n"
         "===SPLIT===\n"
         f"Part 5: Reasons for revelation (Asbab Al-Nuzul, if documented) and practical spiritual lessons written in ({target_lang}).\n"
+        "Never issue a fatwa or a religious legal ruling (halal/haram verdicts, what a person must or must not do). Explain only what the retrieved tafsir says and attribute it to its source; for personal rulings tell the reader to ask a qualified scholar.\n"
         "SPEED RULE: Make ALL the tool calls you need in ONE parallel batch (for example fetch_ayah, fetch_tafsir for the preferred source, and fetch_nuzool_reason together), "
         "never in sequential rounds, and do not call tools that are not needed. Write the final answer right after the results arrive."
     )
@@ -1799,6 +1819,7 @@ def fetch_domain_chat_reply(api_key: str, messages: list, tafsir_book: str, targ
         f"- DOMAIN BOUNDARY: If the user asks about anything unrelated to Quranic Tafsir or Quranic pronunciation/Tajweed, politely decline in ({target_lang}) and remind them you only assist with Quran Tafsir and pronunciation.\n"
         f"- VERIFICATION: Use the Tafsir MCP tools (preferred source: {tafsir_book}) ONLY when the answer needs a quoted verse, Tafsir text, or word analysis. "
         "For greetings, thanks, and general questions answer directly WITHOUT calling any tool. When you do need tools, make all the calls in ONE parallel batch.\n"
+        "- NO FATWAS: never issue a fatwa or a religious legal ruling (halal/haram verdicts or what someone must do). Explain what the tafsir says, attribute it to its source, and refer personal rulings to a qualified scholar.\n"
         "- PRONUNCIATION GUIDE: When asked how to pronounce a Quranic word or verse, show it with full Tashkeel and break down the pronunciation syllable-by-syllable with clear Tajweed notes."
     )
     return run_with_models(lambda m: query_tafsir_mcp_chat(api_key, messages, system_instruction, m))
@@ -1938,6 +1959,8 @@ def build_fast_prompts(query_label: str, texts: dict, tafsir_book: str, target_l
         "You are an expert Islamic scholar in Quranic sciences and authentic Tafsir. "
         "The verse text and Tafsir passages in the user message were retrieved live from the Tafsir MCP server. "
         "Treat them as the ONLY authority: quote the verse exactly as given (with full Arabic Tashkeel), base the explanation strictly on the provided Tafsir text, and never invent content.\n"
+        "Never issue a fatwa or a religious legal ruling (halal/haram verdicts, what a person must or must not do). Explain only what the retrieved tafsir says and attribute it to its source; for personal rulings tell the reader to ask a qualified scholar.\n"
+
         f"CRITICAL LANGUAGE RULE: Write all explanations, metadata, vocabulary definitions, and lessons in ({target_lang}), using clear, simple, well-structured language suitable for elderly readers.\n"
         "Format your output into EXACTLY 5 parts separated ONLY by ===SPLIT=== with no extra text outside:\n"
         "Part 1: The original Quranic verse(s) in Arabic with full Tashkeel ONLY (no decorative brackets).\n"
@@ -2013,6 +2036,7 @@ def try_fast_tafsir(api_key: str, ref: tuple, book_idx: int, tafsir_book: str, t
         TIMINGS["fast_fail"] = describe_error(exc)[:300]
         return None
     TIMINGS["mcp_fetch"] = round(time.perf_counter() - t0, 1)
+    TIMINGS["src_texts"] = {k: v for k, v in texts.items() if isinstance(v, str)}
     system_instruction, user_prompt = build_fast_prompts(query_label, texts, tafsir_book, target_lang, extra)
     t1 = time.perf_counter()
     text = stream_gemini(api_key, user_prompt, system_instruction, on_text)
@@ -2050,6 +2074,7 @@ def stream_direct_chat(api_key: str, messages: list, target_lang: str, on_text=N
         f"- RESPONSE LANGUAGE: Always reply in ({target_lang}) in a clear, patient, easy-to-read structure suitable for seniors and learners, keeping quoted Quranic words in fully vocalized Arabic script.\n"
         f"- DOMAIN BOUNDARY: If the user asks about anything unrelated to Quranic Tafsir or Quranic pronunciation/Tajweed, politely decline in ({target_lang}) and remind them you only assist with Quran Tafsir and pronunciation.\n"
         "- Do NOT quote verses or Tafsir passages from memory in this reply. If the user needs a specific verse or its Tafsir, ask them for the Surah name and verse number so it can be looked up and verified.\n"
+        "- NO FATWAS: never issue a fatwa or a religious legal ruling (halal/haram verdicts or what someone must do). Explain what the tafsir says, attribute it to its source, and refer personal rulings to a qualified scholar.\n"
         "- Greetings and thanks: reply warmly and briefly."
     )
     contents = []
@@ -2640,9 +2665,11 @@ if st.session_state.app_mode == "cards":
                                 api_key, active_query, tafsir_choice, T["ai_lang_name"]
                             )
                         _cache[_ck] = raw_output
+                        st.session_state.setdefault("source_cache", {})[_ck] = TIMINGS.get("src_texts")
                         st.session_state.last_timing = timing_caption()
                     st.session_state.last_query = active_query
                     st.session_state.last_result = raw_output
+                    st.session_state["last_source"] = st.session_state.get("source_cache", {}).get(_ck)
                     if active_ref:
                         st.session_state["last_verse_ref"] = (int(active_ref[0]) + 1, int(active_ref[1]), int(active_ref[2]))
                 except Exception as e:
@@ -2721,6 +2748,21 @@ if st.session_state.app_mode == "cards":
                         f"Explain the Tafsir and exact Arabic pronunciation/Tajweed of this verse: «{verse_text}» ({verse_meta})",
                     ),
                 )
+
+        # النص الأصلي كما رجع من أداة Tafsir MCP (بدون أي تعديل) مع اسم المصدر
+        _src = st.session_state.get("last_source") or {}
+        if _src.get("fetch_tafsir") or _src.get("fetch_ayah"):
+            with st.expander(T["src_title"], expanded=False):
+                st.caption(f'{T["src_book"]} {tafsir_choice} · Tafsir MCP (mcp.tafsir.net)')
+                for _name in ("fetch_ayah", "fetch_tafsir", "fetch_nuzool_reason"):
+                    _raw = _src.get(_name)
+                    if _raw:
+                        st.caption(f"`{_name}`")
+                        st.markdown(
+                            '<div dir="rtl" style="white-space:pre-wrap; line-height:2;">' + html.escape(_raw) + "</div>",
+                            unsafe_allow_html=True,
+                        )
+        st.info(T["ai_label"])
 
         tab1, tab2, tab3, tab4 = st.tabs(
             [T["tab_tafsir"], T["tab_vocab"], T["tab_benefits"], T["tab_copy"]]
